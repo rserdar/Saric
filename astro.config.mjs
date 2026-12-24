@@ -7,6 +7,11 @@ import icon from 'astro-icon';
 
 export default defineConfig({
   integrations: [mdx(), icon()],
+  // Geliştirme sunucusu: tüm adreslerde dinle ve dev.serdar.cc alan adına izin ver
+  server: {
+    host: true,
+    allowedHosts: ['dev.serdar.cc'],
+  },
   i18n: {
     defaultLocale: 'tr',
     locales: ['tr', 'en', 'bs'],

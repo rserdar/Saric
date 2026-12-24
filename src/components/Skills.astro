@@ -21,26 +21,26 @@ const content = await getSiteContent(lang);
 const localizedEducation = {
   tr: [
     { year: '2022 - 2024', school: 'Anadolu Üniversitesi', degree: 'İş Sağlığı ve Güvenliği (Ön Lisans)', color: 'green', icon: 'fa6-solid:shield-halved' },
-    { year: '2009 - 2013', school: 'Anadolu Üniversitesi', degree: 'İşletme (Lisans)', color: 'cyan', icon: 'fa6-solid:briefcase' },
-    { year: '2018 - 2020', school: 'İstanbul Üniversitesi', degree: 'Web Tasarımı ve Kodlama (Ön Lisans)', color: 'orange', icon: 'fa6-solid:code' },
-    { year: '2015 - 2018', school: 'Anadolu Üniversitesi', degree: 'Sivil Hava Ulaştırma İşletmeciliği (Ön Lisans)', color: 'blue', icon: 'fa6-solid:plane' },
+    { year: '2018 - 2020', school: 'Anadolu Üniversitesi', degree: 'Web Tasarımı ve Kodlama (Ön Lisans)', color: 'orange', icon: 'fa6-solid:code' },
     { year: '2017 - 2020', school: 'Anadolu Üniversitesi', degree: 'Fotoğrafçılık ve Kameramanlık (Ön Lisans)', color: 'yellow', icon: 'fa6-solid:camera' },
+    { year: '2015 - 2018', school: 'İstanbul Üniversitesi', degree: 'Sivil Hava Ulaştırma İşletmeciliği (Ön Lisans)', color: 'blue', icon: 'fa6-solid:plane' },
+    { year: '2009 - 2013', school: 'Anadolu Üniversitesi', degree: 'İşletme (Lisans)', color: 'cyan', icon: 'fa6-solid:briefcase' },
     { year: '2006 - 2008', school: 'Kocaeli Üniversitesi', degree: 'Atçılık İşletmeciliği (Ön Lisans)', color: 'rose', icon: 'fa6-solid:horse' },
   ],
   en: [
     { year: '2022 - 2024', school: 'Anadolu University', degree: 'Occupational Health and Safety (Associate Degree)', color: 'green', icon: 'fa6-solid:shield-halved' },
-    { year: '2009 - 2013', school: 'Anadolu University', degree: "Business Administration (Bachelor's Degree)", color: 'cyan', icon: 'fa6-solid:briefcase' },
-    { year: '2018 - 2020', school: 'Istanbul University', degree: 'Web Design and Coding (Associate Degree)', color: 'orange', icon: 'fa6-solid:code' },
-    { year: '2015 - 2018', school: 'Anadolu University', degree: 'Civil Aviation Transportation Management (Associate Degree)', color: 'blue', icon: 'fa6-solid:plane' },
+    { year: '2018 - 2020', school: 'Anadolu University', degree: 'Web Design and Coding (Associate Degree)', color: 'orange', icon: 'fa6-solid:code' },
     { year: '2017 - 2020', school: 'Anadolu University', degree: 'Photography and Cameraman (Associate Degree)', color: 'yellow', icon: 'fa6-solid:camera' },
+    { year: '2015 - 2018', school: 'Istanbul University', degree: 'Civil Aviation Transportation Management (Associate Degree)', color: 'blue', icon: 'fa6-solid:plane' },
+    { year: '2009 - 2013', school: 'Anadolu University', degree: "Business Administration (Bachelor's Degree)", color: 'cyan', icon: 'fa6-solid:briefcase' },
     { year: '2006 - 2008', school: 'Kocaeli University', degree: 'Horsemanship Business Management (Associate Degree)', color: 'rose', icon: 'fa6-solid:horse' },
   ],
   bs: [
     { year: '2022 - 2024', school: 'Univerzitet Anadolu', degree: 'Zaštita na radu (Viša škola)', color: 'green', icon: 'fa6-solid:shield-halved' },
-    { year: '2009 - 2013', school: 'Univerzitet Anadolu', degree: 'Poslovna administracija (Bachelor)', color: 'cyan', icon: 'fa6-solid:briefcase' },
-    { year: '2018 - 2020', school: 'Univerzitet u Istanbulu', degree: 'Web dizajn i kodiranje (Viša škola)', color: 'orange', icon: 'fa6-solid:code' },
-    { year: '2015 - 2018', school: 'Univerzitet Anadolu', degree: 'Upravljanje civilnim zračnim saobraćajem (Viša škola)', color: 'blue', icon: 'fa6-solid:plane' },
+    { year: '2018 - 2020', school: 'Univerzitet Anadolu', degree: 'Web dizajn i kodiranje (Viša škola)', color: 'orange', icon: 'fa6-solid:code' },
     { year: '2017 - 2020', school: 'Univerzitet Anadolu', degree: 'Fotografija i rad sa kamerom (Viša škola)', color: 'yellow', icon: 'fa6-solid:camera' },
+    { year: '2015 - 2018', school: 'Univerzitet u Istanbulu', degree: 'Upravljanje civilnim zračnim saobraćajem (Viša škola)', color: 'blue', icon: 'fa6-solid:plane' },
+    { year: '2009 - 2013', school: 'Univerzitet Anadolu', degree: 'Poslovna administracija (Bachelor)', color: 'cyan', icon: 'fa6-solid:briefcase' },
     { year: '2006 - 2008', school: 'Univerzitet Kocaeli', degree: 'Poslovni menadžment u konjarstvu (Viša škola)', color: 'rose', icon: 'fa6-solid:horse' },
   ],
 } as const;
@@ -155,14 +155,14 @@ const educationTimeline: ResumeItem[] = (localizedEducation[lang] ?? localizedEd
 }));
 ---
 
-<section class="py-[120px] md:py-[185px]" id="skills">
+<section class="py-30 md:py-46.25" id="skills">
   <div class="container relative z-10">
     <div data-animate="fade-in-left" data-animate-duration="1s">
-      <div class="mb-[23px]">
+      <div class="mb-5.75">
         <p class="text-custom text-[20px] md:text-2xl font-medium font-secondary">{content.skills.tag}</p>
-        <h2 class="text-[30px] sm:text-[38px] md:text-[48px] leading-[1.25] mt-1.5">{content.skills.title}</h2>
+        <h2 class="text-[30px] sm:text-[38px] md:text-[48px] leading-tight mt-1.5">{content.skills.title}</h2>
       </div>
-      <p class="text-muted dark:text-darkmuted lg:max-w-[760px] leading-[30px]" data-animate="fade-in-up" data-animate-duration="1s">
+      <p class="text-muted dark:text-darkmuted lg:max-w-190 leading-7.5" data-animate="fade-in-up" data-animate-duration="1s">
         {labels.description}
       </p>
     </div>
@@ -178,8 +178,8 @@ const educationTimeline: ResumeItem[] = (localizedEducation[lang] ?? localizedEd
           mobileOpen={true}
         />
 
-        <div class="w-full max-w-[390px] mx-auto xl:pt-5">
-          <details data-mobile-accordion class="group rounded-[28px] border border-black/5 bg-black/[0.04] shadow-[0_20px_60px_rgba(15,23,42,0.06)] backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.04] xl:hidden">
+        <div class="w-full max-w-97.5 mx-auto xl:pt-5">
+          <details data-mobile-accordion class="group rounded-[28px] border border-black/5 bg-black/4 shadow-[0_20px_60px_rgba(15,23,42,0.06)] backdrop-blur-sm dark:border-white/10 dark:bg-white/4 xl:hidden">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5">
               <div class="min-w-0">
                 <h3 class="border-l-4 border-[#0ea5e9] pl-3 font-secondary text-lg font-bold text-dark dark:text-white">
@@ -189,14 +189,14 @@ const educationTimeline: ResumeItem[] = (localizedEducation[lang] ?? localizedEd
                   {labels.digitalSummary}
                 </p>
               </div>
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/50 text-dark transition-transform duration-300 group-open:rotate-45 dark:border-white/10 dark:bg-white/[0.04] dark:text-white">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/50 text-dark transition-transform duration-300 group-open:rotate-45 dark:border-white/10 dark:bg-white/4 dark:text-white">
                 +
               </span>
             </summary>
             <div class="space-y-5 px-5 pb-5">
               {digitalSkillBars.map((skill) => (
                 <div class="relative skill-bar-wrap">
-                  <div class="mb-[9px] block">
+                  <div class="mb-2.25 block">
                     <span class="text-base font-medium font-secondary inline-block capitalize">{skill.name}</span>
                     <span
                       class="absolute right-0 text-custom skill-pct"
@@ -225,7 +225,7 @@ const educationTimeline: ResumeItem[] = (localizedEducation[lang] ?? localizedEd
             <div class="space-y-5 pl-4 pr-2" data-animate="fade-in-up" data-animate-duration="0.8s">
               {digitalSkillBars.map((skill) => (
                 <div class="relative skill-bar-wrap">
-                  <div class="mb-[9px] block">
+                  <div class="mb-2.25 block">
                     <span class="text-base font-medium font-secondary inline-block capitalize">{skill.name}</span>
                     <span
                       class="absolute right-0 text-custom skill-pct"
