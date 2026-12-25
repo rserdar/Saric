@@ -1,0 +1,796 @@
+/* Blogger temasının Tailwind kaynağı. Değiştirince: node blogger/css-derle.mjs */
+@import "tailwindcss" source(none);
+
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  /* Fonts */
+  --font-primary: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-secondary: "Jost", sans-serif;
+
+  /* Colors */
+  --color-custom: #f75023;
+  --color-dark: #000000;
+  --color-muted: #6f6b80;
+  --color-semidark: #2b2d33;
+  --color-semilight: #4b4f5c;
+  --color-darkmuted: #b9b5c9;
+
+  /* Animations */
+  --animate-home-scroll-wheel: home-scroll-wheel 2s ease infinite;
+  --animate-home-skill-float: home-skill-float 3s linear infinite alternate;
+  --animate-theme-spin: theme-spin 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes home-scroll-wheel {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(36px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes home-skill-float {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(20px); }
+}
+
+@keyframes theme-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  html.theme-loading body {
+    overflow: hidden;
+  }
+
+  html.theme-loading .wrapper {
+    opacity: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Jost", sans-serif;
+    font-weight: 500;
+  }
+}
+
+@layer components {
+  /* Zemin: eski temanın sabit koyu rengi yerine Astro'daki açık/koyu zemin */
+  html {
+    @apply bg-[#eef6ff] dark:bg-[#23263a];
+  }
+  body {
+    @apply overflow-x-hidden bg-transparent antialiased font-primary text-lg leading-[30px] text-dark dark:text-white;
+    position: relative;
+  }
+  .wrapper {
+    background: linear-gradient(to bottom, #faf7f3 0, #f4f8fd 1400px, #eef6ff 100%);
+  }
+  .dark .wrapper {
+    background: linear-gradient(to bottom, #2b2d33 0, #2b2d38 1400px, #23263a 100%);
+  }
+  /* Ana sayfada kağıt yırtığı ile aynı tonda başlayıp aşağıda maviye geçer */
+  .homepage_view .wrapper {
+    background: linear-gradient(to bottom, #faf7f3 calc(100vh + 40px), #f1f6fd calc(100vh + 520px), #eef6ff 100%);
+  }
+  .dark .homepage_view .wrapper,
+  .homepage_view.dark .wrapper {
+    background: linear-gradient(to bottom, #2b2d33 calc(100vh + 40px), #282a36 calc(100vh + 520px), #23263a 100%);
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-secondary);
+    font-weight: 500;
+  }
+  /* Sabit header'ın altında kalmaması için iç sayfa boşluğu */
+  body:not(.homepage_view) main {
+    padding-top: 120px;
+  }
+
+  /* Üst menü: arama ikonu ve açılır menüler */
+  .uk-navbar-nav > li > a.icon_search {
+    color: rgba(0, 0, 0, 0.75);
+  }
+  .dark .uk-navbar-nav > li > a.icon_search {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* Etiket filtreleri: Astro portfolyo filtreleriyle aynı hap görünümü */
+  .main_content .filtering_labels {
+    margin-top: 56px;
+    margin-bottom: 32px;
+  }
+  .filtering_labels .uk-list-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+  @media (max-width: 991px) {
+    .filtering_labels .uk-list-inline {
+      display: none;
+    }
+  }
+  .filtering_labels .uk-list-inline > li {
+    display: flex;
+    margin: 0;
+    padding: 0;
+  }
+  .filtering_labels .uk-list-inline > li > a,
+  .filtering_labels .uk-list-inline > li > .mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: none;
+    color: var(--color-muted);
+    font-family: var(--font-secondary);
+    font-size: 15px;
+    line-height: 1;
+    text-transform: none;
+  }
+  .filtering_labels .select_view .uk-list-inline > li > a,
+  .filtering_labels .uk-list-inline > li > .mark_empty {
+    width: 40px;
+    padding: 0;
+  }
+  .filtering_labels .uk-list-inline > li > .mark {
+    background: transparent;
+  }
+  .filtering_labels .uk-list-inline > li > a:hover,
+  .filtering_labels .uk-list-inline > li > a.uk-active,
+  .filtering_labels .uk-list-inline > li.uk-active > a {
+    border-color: var(--color-custom);
+    background: var(--color-custom);
+    color: #ffffff;
+  }
+  .dark .filtering_labels .uk-list-inline > li > a:not(:hover):not(.uk-active),
+  .dark .filtering_labels .uk-list-inline > li > .mark {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-darkmuted);
+  }
+
+  /* Resimli başlık (full_title etiketi): görsel, menünün de arkasına uzanan soluk bir zemindir.
+     Üstünü sayfa rengi örter, alt kenarı sayfaya karışarak biter. */
+  .full_header {
+    margin-top: -120px;
+    padding: 0;
+    background-color: transparent;
+    background-position: center 30%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    box-shadow: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 110px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 110px), transparent);
+  }
+  .full_header:before {
+    background: #faf7f3;
+    opacity: 0.84;
+  }
+  .dark .full_header:before {
+    background: #2b2d33;
+    opacity: 0.84;
+  }
+  .full_header .uk-container {
+    padding-top: 180px;
+    padding-bottom: 110px;
+  }
+  .full_header .post_title {
+    margin-bottom: 14px;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--color-dark);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .dark .full_header .post_title {
+    color: #ffffff;
+  }
+  .full_header .post_header,
+  .full_header .post_header a {
+    color: #4b4858;
+  }
+  .dark .full_header .post_header,
+  .dark .full_header .post_header a {
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .full_header .post_header a:hover,
+  .dark .full_header .post_header a:hover {
+    color: var(--color-custom);
+  }
+  .full_header .post_share_buttons {
+    gap: 8px;
+  }
+  .full_header ~ .main_content,
+  body.light .full_header ~ .main_content {
+    margin-top: 0;
+  }
+  @media (max-width: 767px) {
+    .full_header .uk-container {
+      padding-top: 140px;
+      padding-bottom: 80px;
+    }
+    .full_header {
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 80px), transparent);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 80px), transparent);
+    }
+  }
+
+  /* Başlık altı bilgi satırı: önce tarih, sonra paylaş; simge ve yazılar aynı hizada */
+  .post_header .post_header_line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .post_header .post_header_line > .post_share {
+    display: flex;
+    order: 1;
+  }
+  .post_header .post_share_label,
+  .post_header .post_timestamp,
+  .post_header .post_timestamp_label {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .full_header .post_share_label {
+    margin-right: 12px;
+  }
+
+  /* Yazı sayfası */
+  .single_post .post_pager a {
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 20px;
+    background: #ffffff;
+    color: var(--color-dark);
+  }
+  .dark .single_post .post_pager a {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: #3a3d45;
+    color: #ffffff;
+  }
+  .single_post .post_pager a .text {
+    color: var(--color-muted);
+  }
+  .dark .single_post .post_pager a .text {
+    color: var(--color-darkmuted);
+  }
+  .single_post .post_pager a .uk-icon {
+    background: var(--color-custom);
+    color: #ffffff;
+  }
+  .sidebar .Profile .profile-img {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .dark .sidebar .widget-content a {
+    color: var(--color-darkmuted);
+  }
+  .dark .sidebar .widget-content a:hover {
+    color: var(--color-custom);
+  }
+  /* Etiket düğmeleri dolgulu: üstüne gelince yazı da turuncu olup kaybolmasın */
+  .sidebar .widget-content a.uk-button:is(:hover, :focus, :active),
+  .topgrid .widget-content a.uk-button:is(:hover, :focus, :active),
+  .sidenav .widget-content a.uk-button:is(:hover, :focus, :active) {
+    color: #fff;
+  }
+
+  /* Mobil menü: eski tema paneli hep koyu varsayıyor, renkleri moda bağla */
+  html:not(.dark) .sidemenu .uk-offcanvas-bar .sidemenu_list a,
+  html:not(.dark) .sidemenu .uk-offcanvas-bar .sidemenu_list a > span,
+  html:not(.dark) .sidemenu .uk-offcanvas-close {
+    color: var(--color-semidark);
+  }
+  html:not(.dark) .sidemenu .sidemenu_list > li ul,
+  html:not(.dark) .sidemenu .sidemenu_list li .mega,
+  html:not(.dark) .sidemenu .sidemenu_list > li .more_blog_posts {
+    background: #faf7f3;
+  }
+
+  .container-wide {
+    width: 100%;
+    max-width: 1480px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    position: relative;
+  }
+  @media (min-width: 768px) {
+    .container-wide {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+
+  /* Light/Dark mode classes to bypass legacy .hidden styles */
+  html:not(.dark) .dark-only {
+    display: none !important;
+  }
+  html.dark .light-only {
+    display: none !important;
+  }
+
+  /* Navbar menu custom styling matching Astro */
+  .uk-navbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .uk-navbar-nav > li {
+    margin: 0;
+    padding: 0;
+  }
+  @media (min-width: 1024px) {
+    .uk-navbar-nav {
+      gap: 1rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .uk-navbar-nav {
+      gap: 1.25rem;
+    }
+  }
+  .uk-navbar-nav > li > a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.25rem;
+    font-family: "Jost", sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: rgba(0, 0, 0, 0.75);
+    background: transparent;
+    text-transform: capitalize;
+    transition: color 0.3s;
+    min-height: auto;
+  }
+  .dark .uk-navbar-nav > li > a {
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .uk-navbar-nav > li > a:hover,
+  .uk-navbar-nav > li > a.uk-open,
+  .uk-navbar-nav > li.uk-active > a {
+    color: #f75023;
+  }
+  .uk-navbar-nav > li > a:before {
+    display: none !important;
+  }
+
+  /* Premium Glassmorphic Dropdown Styling */
+  .uk-navbar-dropdown {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    border-radius: 12px;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.08);
+    border: 1px solid rgba(0,0,0,0.05);
+    margin-top: 10px;
+    padding: 20px;
+  }
+  .dark .uk-navbar-dropdown {
+    background: rgba(43, 45, 51, 0.92);
+    box-shadow: 0 12px 34px rgba(0,0,0,0.24);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* Offcanvas sidebar styling */
+  .uk-offcanvas-bar {
+    background: #ffffff;
+    color: #2b2d33;
+    padding: 30px;
+  }
+  .dark .uk-offcanvas-bar {
+    background: #2b2d33;
+    color: #ffffff;
+  }
+
+  .footer_holder {
+    padding-top: 0;
+  }
+
+  /* General containers override to match Astro exactly */
+  .container,
+  .container-narrow {
+    width: 100%;
+    max-width: var(--container-max, 1400px);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    position: relative;
+  }
+  .container-narrow {
+    --container-max: 1120px;
+  }
+  @media (min-width: 768px) {
+    .container,
+    .container-narrow {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+
+  /* Widget Titles */
+  footer .widget_title {
+    font-family: "Jost", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+    position: relative;
+    padding: 0;
+    color: #000000;
+    border: none;
+  }
+  .dark footer .widget_title {
+    color: #ffffff;
+  }
+  footer .widget_title:before,
+  footer .widget_title:after,
+  footer .widget_title span:before,
+  footer .widget_title span:after {
+    display: none !important;
+  }
+
+  /* Profile Widget override */
+  footer .Profile .widget-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    background: transparent;
+    padding: 0;
+  }
+  footer .Profile .profile-img {
+    float: none;
+    margin: 0;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid rgba(247, 80, 35, 0.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+  }
+  .dark footer .Profile .profile-img {
+    border-color: rgba(247, 80, 35, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+  footer .Profile a:hover .profile-img {
+    transform: scale(1.05);
+    border-color: #f75023;
+  }
+  footer .Profile .profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  footer .Profile .profile-datablock {
+    margin: 0;
+  }
+  footer .Profile .profile-data {
+    font-family: "Jost", sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+  }
+  footer .Profile .profile-data a {
+    color: #000000;
+    font-weight: 600;
+  }
+  .dark footer .Profile .profile-data a {
+    color: #ffffff;
+  }
+  footer .Profile .profile-textblock {
+    font-size: 0.95rem;
+    line-height: 1.625rem;
+    color: #6f6b80;
+    margin: 0;
+  }
+  .dark footer .Profile .profile-textblock {
+    color: #b9b5c9;
+  }
+  footer .Profile a.profile-link {
+    font-family: "Jost", sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #f75023;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    margin-top: 0.25rem;
+    display: inline-block;
+  }
+  footer .Profile a.profile-link:hover {
+    color: #d63d10;
+    text-decoration: underline;
+  }
+
+  /* Popular Posts Widget override */
+  footer .PopularPosts .widget-content {
+    background: transparent;
+    padding: 0;
+  }
+  footer .PopularPosts ul {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  footer .PopularPosts li {
+    display: block;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  footer .PopularPosts .item-content {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 1rem;
+    row-gap: 0.15rem;
+    align-items: start;
+    margin: 0;
+  }
+  footer .PopularPosts .item-thumbnail {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+    float: none;
+  }
+  footer .PopularPosts .item-thumbnail a {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .dark footer .PopularPosts .item-thumbnail a {
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+  footer .PopularPosts .item-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  footer .PopularPosts .item-content:hover .item-thumbnail img {
+    transform: scale(1.08);
+  }
+  footer .PopularPosts .uk-position-cover,
+  footer .PopularPosts .uk-position-center {
+    display: none !important;
+  }
+  footer .PopularPosts .item-title {
+    grid-column: 2;
+    grid-row: 1;
+    font-family: "Jost", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 0.25rem;
+  }
+  footer .PopularPosts .item-title a {
+    color: #000000;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .dark footer .PopularPosts .item-title a {
+    color: #ffffff;
+  }
+  footer .PopularPosts .item-title a:hover {
+    color: #f75023;
+    text-decoration: none;
+  }
+  footer .PopularPosts .item-snippet {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 0.825rem;
+    line-height: 1.4;
+    color: #6f6b80;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 400;
+  }
+  .dark footer .PopularPosts .item-snippet {
+    color: #b9b5c9;
+  }
+
+  /* HTML7 Follow Buttons Widget override */
+  footer #HTML7 .widget-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    background: transparent;
+    padding: 0;
+  }
+  footer #HTML7 center {
+    display: block;
+    text-align: left;
+    width: auto;
+    margin: 0;
+  }
+  footer #HTML7 a {
+    margin: 0;
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.08);
+    font-family: "Jost", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    width: 190px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .dark footer #HTML7 a {
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+  footer #HTML7 a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(247, 80, 35, 0.15);
+  }
+
+  /* Image2 Widget override */
+  footer #Image2 img {
+    border-radius: 12px;
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  .dark footer #Image2 img {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+
+  /* Copyright Widget override */
+  footer #HTML2 .widget-content {
+    font-family: "Open Sans", sans-serif;
+    font-size: 0.9rem;
+    color: #6f6b80;
+    font-weight: 400;
+    text-transform: none;
+    white-space: normal;
+  }
+  .dark footer #HTML2 .widget-content {
+    color: #b9b5c9;
+  }
+  footer #HTML2 a {
+    color: #000000;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .dark footer #HTML2 a {
+    color: #ffffff;
+  }
+  footer #HTML2 a:hover {
+    color: #f75023;
+    text-decoration: underline;
+  }
+
+  /* Social List Widget override */
+  footer #LinkList4 ul.social_social {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  footer #LinkList4 ul.social_social li {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+  }
+  footer #LinkList4 ul.social_social li:before {
+    display: none !important;
+  }
+  footer #LinkList4 ul.social_social a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: rgba(0, 0, 0, 0.02);
+    color: #6f6b80;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .dark footer #LinkList4 ul.social_social a {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    color: #b9b5c9;
+  }
+  footer #LinkList4 ul.social_social a:hover {
+    background: #f75023;
+    border-color: #f75023;
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(247, 80, 35, 0.25);
+  }
+  footer #LinkList4 ul.social_social svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    transition: fill 0.3s ease;
+  }
+
+  /* Footer gadget alanı: mobilde alt alta, 768px ve üzerinde yan yana en fazla 3 sütun.
+     Boş bölümler gizlenir, dolu sütunlar genişliği eşit paylaşır. */
+  footer .topgrid {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  footer .topgrid_section {
+    min-width: 0;
+  }
+  @media (min-width: 768px) {
+    footer .topgrid {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    footer .topgrid_section {
+      flex: 1 1 0%;
+    }
+  }
+  .topgrid_section:not(:has(.widget)) {
+    display: none !important;
+  }
+
+  /* Hero Social Buttons styling to force correct text and icon colors */
+  #home .flex.h-10.w-10 {
+    color: #000000;
+  }
+  .dark #home .flex.h-10.w-10 {
+    color: #ffffff;
+  }
+  #home .flex.h-10.w-10:hover {
+    color: #ffffff;
+  }
+  #home .flex.h-10.w-10 i {
+    color: inherit;
+  }
+
+  /* Hide default UIkit scroll-to-top button */
+  [uk-totop], [data-uk-totop], .uk-totop {
+    display: none !important;
+  }
+}

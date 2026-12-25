@@ -1,0 +1,52 @@
+<style>
+/* Takip düğmeleri: serdaryavuz.com/links sayfasındaki düğme yapısı.
+   --marka düğmenin rengi, --isik üzerine gelince yayılan ışıktır */
+.takip { display: grid; gap: 12px; width: 100%; max-width: 320px; }
+.takip a, .dark .takip a {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; height: auto; margin: 0; padding: 14px 24px; box-sizing: border-box; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .25); border-radius: 12px;
+  background: var(--marka); color: #fff; text-decoration: none;
+  font: 700 15px/30px Jost, sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1);
+  transition: transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s cubic-bezier(.16, 1, .3, 1);
+}
+.takip svg { flex: none; width: 18px; height: 18px; fill: currentColor; opacity: .8; transition: opacity .3s; }
+/* Cam parlaması */
+.takip a::after {
+  content: ""; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, .2), transparent);
+  transform: skewX(-25deg); pointer-events: none;
+}
+.takip a:focus-visible { outline: 2px solid var(--marka); outline-offset: 3px; }
+.takip a:active { transform: scale(.98); }
+@media (hover: hover) {
+  .takip a:hover, .dark .takip a:hover {
+    color: #fff; text-decoration: none; transform: translateY(-5px) scale(1.05); z-index: 1;
+    box-shadow: 0 0 28px var(--isik), 0 18px 40px -12px var(--isik), 0 12px 28px rgba(0, 0, 0, .28);
+  }
+  .takip a:hover:active { transform: scale(.98); }
+  .takip a:hover svg { opacity: 1; animation: takip-simge .5s ease-in-out infinite; }
+  .takip a:hover::after { animation: takip-parla .75s ease-in-out; }
+}
+@keyframes takip-parla { 100% { left: 125%; } }
+@keyframes takip-simge { 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .takip a, .takip a:hover, .takip a:hover svg, .takip a:hover::after { transition: none; animation: none; }
+  .takip a:hover, .dark .takip a:hover { transform: none; }
+}
+</style>
+<div class="takip">
+  <a href="https://steamcommunity.com/id/rserdar/" target="_blank" rel="noopener nofollow" style="--marka:#171a21;--isik:rgba(255,255,255,.2)">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+    <span>Steam</span>
+  </a>
+  <a href="https://www.hayalmeyal.org" target="_blank" rel="noopener nofollow" style="--marka:#12935a;--isik:rgba(18,147,90,.45)">
+    <svg aria-hidden="true" viewBox="0 0 640 512"><path d="M312 32c-13.3 0-24 10.7-24 24s10.7 24 24 24h25.7l34.6 64H222.9l-27.4-38c-4.5-6.3-11.8-10-19.5-10h-56c-13.3 0-24 10.7-24 24s10.7 24 24 24h43.7l22.1 30.7l-26.6 53.1c-10-2.5-20.5-3.8-31.2-3.8C57.3 224 0 281.3 0 352s57.3 128 128 128c65.3 0 119.1-48.9 127-112h49c8.5 0 16.3-4.5 20.7-11.8l84.8-143.5l21.7 40.1C402.4 276.3 384 312 384 352c0 70.7 57.3 128 128 128s128-57.3 128-128s-57.3-128-128-128c-13.5 0-26.5 2.1-38.7 6L375.4 48.8C369.8 38.4 359 32 347.2 32zm146.6 271.7l32.3 59.7c6.3 11.7 20.9 16 32.5 9.7s16-20.9 9.7-32.5l-32.3-59.7c3.6-.6 7.4-.9 11.2-.9c39.8 0 72 32.2 72 72s-32.2 72-72 72s-72-32.2-72-72c0-18.6 7-35.5 18.6-48.3M133.2 368h65c-7.3 32.1-36 56-70.2 56c-39.8 0-72-32.2-72-72s32.2-72 72-72c1.7 0 3.4.1 5.1.2l-24.2 48.5c-9 18.1 4.1 39.4 24.3 39.4zm33.7-48l50.7-101.3l72.9 101.2l-.1.1zm90.6-128H366l-49 82.8l-59.6-82.8z"/></svg>
+    <span>Hayalmeyal</span>
+  </a>
+  <a href="https://strava.com/athletes/17036635" target="_blank" rel="noopener nofollow" style="--marka:#fc4c02;--isik:rgba(252,76,2,.45)">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>
+    <span>Strava</span>
+  </a>
+</div>
