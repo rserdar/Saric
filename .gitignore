@@ -36,3 +36,7 @@ desktop.ini
 
 
 
+
+# çökme dökümleri (core dump)
+/core
+core.[0-9]*
