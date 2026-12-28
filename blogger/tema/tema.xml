@@ -74,6 +74,9 @@
           <b:with value='data:widgets.Blog.first.posts filter (p =&gt; p.featuredImage)' var='gorselliler'>
             <b:if cond='data:gorselliler.notEmpty'>
               <meta expr:content='resizeImage(data:gorselliler.first.featuredImage, 1200, &quot;1200:630&quot;)' property='og:image'/>
+            <b:else/>
+              <b:comment>Görselsiz sayfada ana sitenin paylaşım görseli (depoda public/img/paylasim.jpg)</b:comment>
+              <meta content='https://www.serdaryavuz.com/img/paylasim.jpg' property='og:image'/>
             </b:if>
           </b:with>
         </b:includable>
@@ -587,6 +590,7 @@
             <b:widget id='PopularPosts2' locked='false' type='PopularPosts' version='2' visible='true'/>
           </b:section>
           <b:section class='alt_sutun' id='footer_section_3'>
+            <b:widget id='ContactForm1' locked='false' type='ContactForm' visible='true'/>
             <b:widget id='Image2' locked='false' type='Image' visible='true'/>
           </b:section>
         </div>

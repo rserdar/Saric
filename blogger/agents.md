@@ -1,6 +1,6 @@
 # Blogger Teması: Çalışma Rehberi
 
-Bu dosya, www.serdar.cc blogunun temasını devralacak geliştirici veya yapay zekâ içindir. Nereden geldiğimizi, nereye varmak istediğimizi, bugün nerede olduğumuzu ve kalan işleri anlatır. Genel proje kuralları kökteki [agents.md](../agents.md) dosyasındadır.
+Bu dosya, www.serdar.cc blogunun temasını geliştirecek kişi veya yapay zekâ içindir. Temanın nasıl kurulduğunu, neye bağımlı olduğunu, hangi kurallara uyulacağını ve kalan işleri anlatır. Genel proje kuralları kökteki [agents.md](../agents.md) dosyasındadır.
 
 Son güncelleme: 28 Aralık 2026
 
@@ -8,28 +8,60 @@ Son güncelleme: 28 Aralık 2026
 
 ## 1. Kısa Özet
 
-- Blog, Salbuta (Orthemes) temasından tamamen kendi yazdığımız bir temaya geçti.
-- Yeni tema `Serdar_Theme.xml` 27 Aralık 2026'da canlıya yüklendi; 85 yazının tamamı taranıp sağlam bulundu. Depodaki dosya canlıdakinden yeni olabilir.
-- Sıradaki iş: 8. bölümdeki canlı kontrolleri tamamlamak.
-- Bundan sonraki her değişiklik `tema/` klasöründe yapılır. `Serdar_Theme.xml` elle düzenlenmez.
+- Tema sıfırdan yazılmış kendi temamızdır ve 27 Aralık 2026'dan beri canlıdadır. Eski Salbuta temasından kod kalmadı.
+- jQuery, UIkit ya da başka bir JavaScript kütüphanesi yoktur (2. bölüm).
+- Her değişiklik `tema/` klasöründe yapılır, sonra derlenir. `Serdar_Theme.xml` elle düzenlenmez.
+- GitHub'a göndermek blogu değiştirmez; dosyayı Blogger'a kullanıcı yükler. Depodaki dosya canlıdakinden yeni olabilir.
 
 ---
 
-## 2. Neden Değiştiriyoruz?
+## 2. Bağımlılıklar
 
-Eski tema, Salbuta 2.4.1'in üstüne Tailwind eklenerek bugünkü görünümüne geldi. Görünüm oturdu ama altında iki ayrı sistem kaldı:
+28 Aralık 2026'da canlı sitede ağ istekleri izlenerek çıkarıldı (ana sayfa, bir yazı, arşiv).
 
-- **UIkit ve Tailwind aynı anda çalışıyordu.** Birbirini ezen kurallar yüzünden küçük bir değişiklik bile başka yeri bozabiliyordu.
-- **Dış bağımlılık çoktu:** jQuery 3.6.0, UIkit 3.0.3, Orthemes "Featured Posts 1.9.5" ve "Pages Numbering 1.2".
-- **Kullanılmayan kod taşınıyordu:** sağdan sola yazım, dalga desenleri, Disqus ve Facebook yorumları, reklam alanları, sayfa numaralama.
-- **Sayfa ağırdı:** ana sayfada yaklaşık 407 KB JavaScript ve 1494 öğe vardı.
+### Temanın kendi seçtikleri
 
-## 3. Ulaşmak İstediğimiz Nokta
+| Ne | Nereden | Kaybolursa |
+|---|---|---|
+| Jost ve Open Sans, 4 dosya, 124 KB | `fonts.gstatic.com` (adresler `stil.css` içinde) | Yazılar sistem yazı tipiyle görünür, site çalışır |
+| Girişin iki zemini ve avatar | Blogger'daki yayımlanmamış taslak sayfa | Girişte görseller boş kalır; **taslak silinmemeli** |
 
-1. **Tek ve temiz yapı.** jQuery, UIkit ve Salbuta kodu yok. Stil yalnızca Tailwind v4 ile, davranış yalnızca kendi `tema.js` dosyamızla.
+Logolar, simgeler, CSS ve JavaScript tema dosyasının içindedir. Paylaşım düğmeleri yalnız bağlantıdır, tıklanmadan o sitelere istek gitmez.
+
+### Blogger'ın kendisinden gelenler
+
+| Ne | Ne işe yarar |
+|---|---|
+| `widgets.js` (53 KB) | Yorum yanıtları, iletişim formu, arşiv ağacı |
+| Yorum kutusu çerçevesi ve betiği (7 KB) | Yorum yazma |
+| `authorization.css` (2 KB) | Blog sahibine "Düzenle" ve "Sil" bağlantılarını gösterir |
+| `/feeds/posts/summary` | Mega menü, ilgili yazılar, 404 sayfası |
+
+### Temada olmayan, Blogger ayarından ya da yazılardan gelenler
+
+- **AdSense yok.** Blog sahibi 28 Aralık 2026'da kapattı. Tema dosyasında hiç yoktu; Blogger hesap bağlantısı yüzünden `all-head-content` ile kendisi ekliyordu. Yeniden açılırsa sayfaya yaklaşık 270 KB JavaScript gelir.
+- **Ziyaretçi sayacı yok.** Tema `google-analytics` parçasını çağırır ama canlı sayfada sayaç kodu çıkmıyor. Büyük olasılıkla Blogger ayarlarında ölçüm kimliği boş.
+- **Yazılara gömülü içerik:** YouTube (28 sayfa), Twitter (3), Steam (2), Strava (2), Google Takvim (1) ve başka sitelerde duran birkaç görsel. Yalnız o sayfalarda yüklenir.
+- **`/p/arsiv.html`** listesini sayfanın içindeki eski betik kurar; bunun için akışa 7 istek atar. Temadan bağımsızdır.
+
+### Derleme sırasında gerekenler
+
+Bunlar yalnız `derle.mjs` çalışırken kullanılır, bloga gitmez.
+
+| Paket | Görevi | `package.json` |
+|---|---|---|
+| `@tailwindcss/vite` (içindeki `node` ve `oxide`) | CSS üretir | Var |
+| `@iconify-json/fa6-*` | Simgeler | Var |
+| `rolldown` | JavaScript'i küçültür | Var. Vite'ın kullandığı sürümle aynı tutulur; `npm install -D rolldown` en yeniyi seçip kilit dosyasını çoğaltıyor |
+
+---
+
+## 3. İlkeler ve Tasarım
+
+1. **Tek ve temiz yapı.** Stil yalnızca Tailwind v4 ile, davranış yalnızca kendi `tema.js` dosyamızla.
 2. **En az dış bağımlılık.** Kütüphane için CDN kullanılmaz.
 3. **Lighthouse gözetilir.** Yeni eklenen her şeyin ağırlığı ve erişilebilirliği düşünülür.
-4. **Tasarım çizgisi korunur.** Görünüm belli ve beğenilmiş durumda; bu iş bir yeniden tasarım değildir.
+4. **Tasarım çizgisi korunur.** Görünüm belli ve beğenilmiş durumda.
 5. **Eski yazılar düzenlenmeden doğru görünür.** 2005'ten beri birikmiş yazılara tek tek dokunulmaz, uyumu tema sağlar.
 6. **Tamamen Türkçe arayüz.**
 
@@ -92,7 +124,7 @@ python3 -c "import xml.dom.minidom as m; m.parse('blogger/Serdar_Theme.xml'); pr
 - **Görünüm tercihleri** `localStorage` içindedir: `theme` (`dark` / `light`) ve `gorunum` (`genis` / `dar`).
 - **Yazı düzeni:** 696px yazı kartı + 40px boşluk + 320px kenar çubuğu = 1056px, yani footer'ın genişliği. Kartın iç boşluğu düşünce metne 614px kalır: 18px yazıda satıra yaklaşık 75 karakter. 1024px altında (telefon ve dikey tablet) kenar çubuğu gösterilmez: Hakkımda ve popüler yazılar footer'da, etiketler yazının altında ve ana sayfada zaten vardır.
 - **Kenar çubuğunu gizle/göster:** Yazı başlığının altındaki düğme ile sağ altta, başa dönme halkasının üstünde duran yüzen düğme (`.yuzen_dugme`) `<html>`'e `kenarsiz` sınıfını ekler. Tercih okuyucunun tarayıcısındadır (`localStorage`: `kenar` = `gizli` / `acik`), bütün yazılarda geçerlidir; `bas.js` sayfa çizilmeden uygular. Yalnız 1024px ve üstünde görünür. Gizliyken yazı kenar çubuğunun yerini de kaplar (1056px); bu, kullanıcının isteğidir, daraltma. Bu görünümde iç boşluk 72px'e, yazı 20px'e çıkar ki uzayan satır okunabilsin. Yüzen düğmenin simgesi canlıdır: içindeki panel açılıp kapanır, ok gideceği yöne döner, basınca halka yayılır; hareketi azalt tercihinde bunlar durur. Yazının ortasında basılınca `okunanYer` ekrandaki kelimeyi yerinde tutar.
-- **Yan panel yok:** 27 Aralık 2026'da kullanıcının isteğiyle kaldırıldı (`BlogArchive1`, `Label2`, `ContactForm1`). Arşiv menüdeki `/p/arsiv.html` sayfasında, etiketler ana sayfada ve kenar çubuğundadır; iletişim formunun yeri henüz seçilmedi. `BlogArchive` ve `ContactForm` tanımları ile stilleri, parça başka bölüme eklenirse hazır olsun diye durur.
+- **Yan panel yok:** 27 Aralık 2026'da kullanıcının isteğiyle kaldırıldı (`BlogArchive1`, `Label2`, `ContactForm1`). Arşiv menüdeki `/p/arsiv.html` sayfasında, etiketler ana sayfada ve kenar çubuğundadır; iletişim formu (`ContactForm1`) footer'ın üçüncü sütununda, resmin (`Image2`) üstündedir; yerini kullanıcı Yerleşim'de seçti (28 Aralık 2026). `BlogArchive` tanımı ile stilleri, parça başka bölüme eklenirse hazır olsun diye durur.
 - **Yazı kartı (`.yazi_kart`):** Ana sitedeki "Not Defteri" kartının karşılığı: bantlar, köşe çizimi, okuma süresi (dakikada 200 kelime, `tema.js`). Zemin %94 kapalıdır ve bilerek bulanıklaştırılmaz; kart çok uzun olabilir, `backdrop-filter` telefonu yorar. Defter çizgileri de okumayı zorlaştırdığı için konmadı. Aynı çerçeveyi `.yorumlar` ve listelerdeki `.kart` da kullanır; ortak kural `stil.css` içinde `.kart`ın hemen üstündedir. `.kart`ın bantları sözde öğelerle çizilir, ayrı işaretleme istemez.
 - **Yazıya gömülü biçimler:** İki yana yaslama yazarın seçimidir, **ezilmez** (yalnız başlıklarda sola alınır); kelime araları açılmasın diye metin hecelenir. Satır başına en az iki `&nbsp;` ile yapılan paragraf başını `tema.js` 2em genişliğinde `.girinti` ile değiştirir; girintisiz yazılmış paragrafa girinti eklenmez. Gömülü renkler `tema.js` içinde iki görünüm için de en az 4,5 karşıtlığa getirilir (`.renkli`); kopyala-yapıştırla gelen beyaz zeminler atılır, renkli vurgular kalır. Geniş tablolar `.tablo` içinde yana kayar.
 - **Kenar çubuğunun sırası:** Hakkımda (`Profile2`), Etiketler (`Label4`), Popüler Yazılar (`PopularPosts1`). Bu, kullanıcının Yerleşim'de kurduğu sıradır (27 Aralık 2026).
@@ -167,38 +199,27 @@ Hata ayıklama: sayfa kaynağında `Failed to render gadget` ya da `gadget'ı ol
 
 ---
 
-## 7. Geçiş Süreci
-
-| Aşama | Durum |
-|---|---|
-| Eski temada görünümü oturtmak | Tamamlandı, canlıda |
-| UIkit ve Salbuta'dan arınmış temayı yazmak | Tamamlandı |
-| Yerel önizlemede denemek | Tamamlandı |
-| Blogger'a yüklemek | Tamamlandı (27 Aralık 2026) |
-| Canlıda doğrulamak | **Sürüyor**: 85 yazı tarandı, 8. bölümdeki kontroller kaldı |
-| Eski dosyaları temizlemek | Tamamlandı (28 Aralık 2026) |
+## 7. Yükleme ve Ölçümler
 
 ### Yükleme adımları
 
 1. Blogger'da **Tema → Yedekle** ile canlı temayı indir. Bu adım atlanmaz.
 2. Mümkünse önce boş bir deneme blogunda dene.
 3. **Tema → HTML'yi düzenle** ekranında her şeyi silip `Serdar_Theme.xml` içeriğini yapıştır ve kaydet.
-4. Blogger parça silineceğini söylerse listeye bak. Yalnızca `LinkList1` ve `BlogSearch100` olmalı; başka bir ad varsa vazgeç.
+4. Blogger parça silineceğini söylerse listeye bak. Liste boş olmalı; bir ad varsa vazgeç, önce `tema.xml` içine aynı kimlikle ekle.
 5. 8. bölümdeki canlı kontrolleri yap.
 6. Sorun çıkarsa 1. adımdaki yedeği geri yükle.
 
 ### Ölçümler
 
-Masaüstü (1440 px), temiz tarayıcı, 26 Aralık 2026. Eski değerler canlı siteden, yeniler yerel önizlemedendir. Lighthouse puanı değildir.
+Masaüstü (1440 px), temiz tarayıcı, canlı site, sayfa sonuna kadar kaydırılarak. Boyutlar sıkıştırılmıştır. Lighthouse puanı değildir. Eski sütunu 26 Aralık 2026'da ölçüldü ve ölçüm koşulları aynı olmayabilir.
 
-| | Ana sayfa: eski | Ana sayfa: yeni | Yazı: eski | Yazı: yeni |
-|---|---|---|---|---|
-| İstek | 31 | 16 | 39 | 19 |
-| JavaScript | 407 KB | 52 KB | 413 KB | 58 KB |
-| Öğe sayısı | 1494 | 748 | 1820 | 830 |
-| Ana iş parçacığının takıldığı süre | 171 ms | 0 | 174 ms | 0 |
+| JavaScript | Eski tema | Şimdi (28 Aralık 2026) |
+|---|---|---|
+| Ana sayfa | 407 KB | 53 KB, tamamı Blogger (AdSense kapanınca 271 KB düştü) |
+| Yazı | 413 KB | 61 KB; 59 KB'ı Blogger, 2 KB'ı yazıya gömülü Strava (AdSense kapanınca 271 KB düştü) |
 
-Tema dosyası 511 KB'tan 202 KB'a indi. Kalan JavaScript'in çoğunu Blogger kendisi ekler.
+Temanın kendi JavaScript'i (küçültülmüş 23 KB) sayfanın içindedir, tabloya girmez. Tema dosyası 511 KB'tan 237 KB'a indi.
 
 ---
 
@@ -206,26 +227,39 @@ Tema dosyası 511 KB'tan 202 KB'a indi. Kalan JavaScript'in çoğunu Blogger ken
 
 ### Yüklemeden sonra canlıda denenecekler
 
-Yerel önizleme Blogger'ı taklit eder, birebir aynısı değildir. Şunlar henüz gerçek ortamda denenmedi:
+İşaretliler 28 Aralık 2026'da canlıda otomatik denendi ya da kullanıcı tarafından yapıldı:
 
 - [x] Blogger temayı hatasız kabul ediyor
-- [ ] Blogger'ın **Yerleşim** ekranı açılıyor ve bölümler görünüyor
+- [x] Blogger'ın **Yerleşim** ekranı açılıyor ve bölümler görünüyor
 - [ ] Yorum gönderilebiliyor, yanıt verilebiliyor
 - [ ] İletişim formundan mesaj gidiyor
-- [ ] Süzgeç, "Diğer yayınlar" ve etiket sayfaları çalışıyor
-- [ ] Arama, arşiv ve 404 sayfaları doğru
-- [ ] Yazının ortasında sağ alttaki düğme kenar çubuğunu gizleyip gösteriyor, okunan yer kaymıyor
+- [x] Süzgeç, "Diğer yayınlar" ve etiket sayfaları çalışıyor
+- [x] Arama, arşiv ve 404 sayfaları doğru
+- [ ] Yazının ortasında sağ alttaki düğme basılınca okunan yer kaymıyor (gizleyip gösterdiği denendi, kayma ölçülmedi)
 - [ ] Kapaklı ve kapaksız birer yazı ile (kenar çubuğu açıkken ve gizliyken) sabit sayfa doğru görünüyor
 - [ ] Sabit sayfalar (Hakkımda, Arşiv vb.) doğru görünüyor
 - [ ] Telefon ve masaüstünde, aydınlık ve karanlık modda genel tur
-- [ ] Yazı kaynağında `description` ve `og:description` yazının özetini, `og:image` tek görseli gösteriyor; hazır etiketlerin yerine `tema.xml` içindeki `openGraphMetaData` geçiyor
-- [ ] Yazıdaki `application/ld+json` geçerli ve yayıncı "Blogger" değil (`yazi_verisi`)
-- [ ] Yazıdaki `BreadcrumbList` geçerli; etiketsiz yazı ve sabit sayfada da
-- [ ] "Düzenle" düğmesi giriş yapmış blog sahibine görünüyor, ziyaretçiye görünmüyor; yorumlardaki "Sil" de öyle
-- [ ] Ziyaretçi sayacı (Google Analytics) veri almaya devam ediyor
+- [ ] Arama açıklaması yazılmış bir yazıda `description` ve `og:description` o metni gösteriyor (`og:` etiketlerinin tekil olduğu denendi); hazır etiketlerin yerine `tema.xml` içindeki `openGraphMetaData` geçiyor
+- [x] Yazıdaki `application/ld+json` geçerli ve yayıncı "Blogger" değil (`yazi_verisi`)
+- [ ] Etiketsiz yazıda `BreadcrumbList` geçerli (etiketli yazı ve sabit sayfada denendi)
+- [ ] "Düzenle" ve yorumlardaki "Sil" giriş yapmış blog sahibine görünüyor (ziyaretçiye görünmediği denendi)
+- [ ] Ziyaretçi sayacı isteniyorsa Blogger ayarlarına ölçüm kimliği gir; şu an sayaç yok
+
+### Site taraması (28 Aralık 2026)
+
+85 yazı ve 7 sabit sayfa tarandı: hepsi açılıyor, `canonical` ve yapılandırılmış veri doğru, robots.txt, site haritası, ads.txt ve 404 sorunsuz. Bulunan eksikler:
+
+- [x] RSS adresi (`/feeds/posts/default`) bir kumar sitesine yönleniyordu; blog sahibi yönlendirmeyi kaldırdı, 28 Aralık 2026'da doğrulandı
+- [ ] El değiştirmiş siteye giden bağlantılar: `resimmotoru.com` (2009/06, "6 yıllık efsane"), `komikaze.net` (2005/10, "e-kart")
+- [ ] Kırık iç bağlantı: 2016/12 "bilindik hikâye" yazısından `/2010/02/bulutlarin-uzerinde.html`
+- [ ] 7 sayfada toplam 23 kırık görsel ya da çerçeve (Ramses serisi, Tekken, Acer Aspire, Buz Devri 3, 6 yıllık efsane, bisiklet, Steam indirimleri)
+- [ ] 86 sayfada arama açıklaması yok; `tema.js` tarayıcıda üretiyor
+- [x] Görselsiz sayfalar için temaya varsayılan `og:image` eklendi (`https://www.serdaryavuz.com/img/paylasim.jpg`, ana sitenin dosyası; silinmemeli). Tema Blogger'a yeniden yüklenince geçerli olur
 
 ### Sonraki iyileştirmeler
 
+- [x] AdSense kapatıldı
+- [ ] Yazı tiplerini Google yerine kendi adresimizden sunmayı değerlendir
 - [ ] Canlıda Lighthouse çalıştır, çıkan bulguları gider
 - [x] Görsel bağımlılığı bitti: girişin iki zemini ve avatar artık Blogger'dan geliyor (`tema/stil.css`, `tema/parcalar/hero.html`). Görseller Blogger'da yayımlanmamış bir taslak sayfada durur; **taslak ve içindeki görseller silinmemeli**. Adreste `-rw-v1` kalmalı: onsuz avatar 520 pikselde 94 KB yerine 586 KB iner. Görsel değişecekse yenisi yüklenip adresi buralarda değiştirilir
 - [ ] `b:js='false'` ile Blogger'ın kendi betiğini (`widgets.js`, sıkıştırılmış 53 KB) kaldırmayı değerlendir. Yorum kutusu, yorum yanıtları ve iletişim formu bu betiğe bağlıdır, önce karşılıkları yazılmalı; arşiv ağacı ve reklamlar ayrıca denenmeli
