@@ -299,8 +299,6 @@
     background: #faf7f3;
   }
   .dark .sayfa { background: linear-gradient(#2b2d33 0, #2b2d38 1400px, #23263a 100%); }
-  /* Açık temada zemin düz krem; karanlıkta ana sayfa kağıt yırtığı ile aynı tonda başlar, aşağıda maviye geçer */
-  .dark .anasayfa .sayfa { background: linear-gradient(#2b2d33 calc(100vh + 40px), #282a36 calc(100vh + 520px), #23263a 100%); }
   /* Karanlık modda kumlu doku; footer'daki ayırıcı çizgiden sonrasını .alt_serit griye çevirir */
   .dark .sayfa::before {
     content: "";
@@ -308,14 +306,27 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    --doku-ust: 0px;
     opacity: 0.85;
     background:
       url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.18'/%3E%3C/svg%3E") top left / 200px 200px repeat,
       radial-gradient(ellipse 58% 58% at 60% 45%, #343850, #1f2133);
-    mask-image: linear-gradient(to bottom, transparent var(--doku-ust), black calc(var(--doku-ust) + 160px));
+    mask-image: linear-gradient(to bottom, transparent, black 160px);
   }
-  .dark .anasayfa .sayfa::before { --doku-ust: calc(100vh + 28px); }
+  /* Ana sayfada kağıt yırtığının rengi dokuya yavaşça karışır. İçeriğe bağlıdır: girişin boyu ekranınkinden uzun olabilir, 100vh ile ölçülmez. */
+  .dark .anasayfa .yerlesim {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: calc(50% - 50vw);
+      z-index: -1;
+      width: 100vw;
+      height: 420px;
+      pointer-events: none;
+      background: linear-gradient(#2b2d33 20px, rgb(43 45 51 / 0.75) 130px, rgb(43 45 51 / 0.3) 270px, rgb(43 45 51 / 0));
+    }
+  }
 
   /* Görseller blogun kendi Blogger alanında, yayımlanmamış taslak sayfada durur. rw-v1: küçük WebP. */
   .hero_zemin {

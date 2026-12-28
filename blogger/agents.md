@@ -219,7 +219,7 @@ Masaüstü (1440 px), temiz tarayıcı, canlı site, sayfa sonuna kadar kaydır�
 | Ana sayfa | 407 KB | 53 KB, tamamı Blogger (AdSense kapanınca 271 KB düştü) |
 | Yazı | 413 KB | 61 KB; 59 KB'ı Blogger, 2 KB'ı yazıya gömülü Strava (AdSense kapanınca 271 KB düştü) |
 
-Temanın kendi JavaScript'i (küçültülmüş 23 KB) sayfanın içindedir, tabloya girmez. Tema dosyası 511 KB'tan 237 KB'a indi.
+Temanın kendi JavaScript'i (küçültülmüş 23 KB) sayfanın içindedir, tabloya girmez. Tema dosyası 511 KB'tan 236 KB'a indi.
 
 ---
 
