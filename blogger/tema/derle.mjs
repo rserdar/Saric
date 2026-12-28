@@ -23,20 +23,24 @@ const { Scanner } = tailwind('@tailwindcss/oxide');
 const MARKA = {
   blogger: 'blogger-b', discord: 'discord', facebook: 'facebook-f', foursquare: 'foursquare', github: 'github',
   instagram: 'instagram', linkedin: 'linkedin-in', pinterest: 'pinterest-p', reddit: 'reddit-alien',
-  soundcloud: 'soundcloud', telegram: 'telegram', tumblr: 'tumblr', twitch: 'twitch', vk: 'vk',
+  soundcloud: 'soundcloud', steam: 'steam', strava: 'strava', telegram: 'telegram', tumblr: 'tumblr', twitch: 'twitch', vk: 'vk',
   whatsapp: 'whatsapp', wordpress: 'wordpress', 'x-twitter': 'x-twitter', youtube: 'youtube',
 };
 const DOLU = {
-  search: 'magnifying-glass', kapat: 'xmark', asagi: 'chevron-down', sol: 'chevron-left', sag: 'chevron-right',
+  hayalmeyal: 'bicycle', search: 'magnifying-glass', kapat: 'xmark', asagi: 'chevron-down', sol: 'chevron-left', sag: 'chevron-right',
   ok: 'arrow-right', genislet: 'expand', daralt: 'compress', social: 'share-nodes', tag: 'tag',
   'play-circle': 'circle-play', info: 'circle-info', image: 'image', warning: 'triangle-exclamation', tv: 'tv',
   'video-camera': 'video', forward: 'share', link: 'link', 'chevron-double-right': 'angles-right',
   location: 'location-dot', 'triangle-right': 'caret-right', check: 'check', pencil: 'pencil', disqus: 'comment-dots',
-  menu: 'bars', panel: 'table-cells-large', yanit: 'reply', sil: 'trash', ay: 'moon', gunes: 'sun', yukari: 'angles-up',
+  menu: 'bars', yukari: 'angles-up',
+  populer: 'fire', arsiv: 'calendar-days',
 };
-const CIZGI = { clock: 'clock', comment: 'comment', comments: 'comments', user: 'user', mail: 'envelope', copy: 'copy', happy: 'face-smile', file: 'file-lines', tags: 'folder-open' };
+const CIZGI = { clock: 'clock', comment: 'comment', comments: 'comments', user: 'user', mail: 'envelope', copy: 'copy', happy: 'face-smile', file: 'file-lines' };
 
-const simgeler = [['brands', MARKA], ['solid', DOLU], ['regular', CIZGI]].flatMap(([takim, adlar]) => {
+// Ana sitenin (src/components/Header.astro) tema düğmesindeki ay ve güneş; kenar: sağ sütunu dolu sayfa
+const OZEL = `<symbol id="i-kenar" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 3h16a3 3 0 013 3v12a3 3 0 01-3 3H4a3 3 0 01-3-3V6a3 3 0 013-3zm0 2.5a.5.5 0 00-.5.5v12a.5.5 0 00.5.5h9.5v-13z"/></symbol><symbol id="i-ay" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/></symbol><symbol id="i-gunes" viewBox="0 0 24 24"><path d="M12 4a1 1 0 011-1V1a1 1 0 00-2 0v2a1 1 0 011 1zm0 16a1 1 0 011 1v2a1 1 0 00-2 0v-2a1 1 0 011-1zM4 12a1 1 0 01-1 1H1a1 1 0 010-2h2a1 1 0 011 1zm18 0a1 1 0 01-1 1h-2a1 1 0 010-2h2a1 1 0 011 1zM5.636 6.05a1 1 0 010-1.414L4.222 3.222a1 1 0 10-1.414 1.414L4.222 6.05a1 1 0 001.414 0zm12.728 11.314a1 1 0 010 1.414l-1.414 1.414a1 1 0 01-1.414-1.414l1.414-1.414a1 1 0 011.414 0zM5.636 17.95a1 1 0 01-1.414 0l-1.414-1.414a1 1 0 011.414-1.414l1.414 1.414a1 1 0 010 1.414zM18.364 6.05a1 1 0 001.414 0l1.414-1.414a1 1 0 00-1.414-1.414L18.364 4.636a1 1 0 000 1.414zM12 7a5 5 0 100 10A5 5 0 0012 7z"/></symbol>`;
+
+const simgeler = OZEL + [['brands', MARKA], ['solid', DOLU], ['regular', CIZGI]].flatMap(([takim, adlar]) => {
   const set = iste(`@iconify-json/fa6-${takim}/icons.json`);
   return Object.entries(adlar).map(([ad, kaynak]) => {
     const s = set.icons[kaynak];
