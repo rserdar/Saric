@@ -2,12 +2,14 @@
 import '../styles/global.css';
 import SharedMotion from '../components/SharedMotion.astro';
 import Progressbar from '../components/Progressbar.astro';
+import Seo from '../components/Seo.astro';
+import type { Locale } from '../lib/site';
 import auroraBackground from '../assets/img/links/aurora.webp';
 
 interface Props {
   title?: string;
   description?: string;
-  lang?: string;
+  lang?: Locale;
 }
 
 const { 
@@ -60,9 +62,9 @@ const shootingStars = generateShootingStars(1); // Sade durması için yalnızca
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <Seo title={title} description={description} lang={lang} />
     
     <!-- Dark Mode & Language Redirect: Render öncesi tema ve dil tercihlerini ayarlar -->
     <script is:inline>

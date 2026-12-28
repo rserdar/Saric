@@ -26,6 +26,7 @@ src/pages/
   links.astro          → Links sayfası (LinksLayout üzerinde)
   en/links.astro
   bs/links.astro
+  404.astro, en/404.astro, bs/404.astro → Bulunamadı sayfaları
 ```
 
 ### B. Veri Katmanı
@@ -63,6 +64,8 @@ Sadece iki collection aktif (`src/content.config.ts`):
 | `Cursor.astro`, `PreLoader.astro`, `Progressbar.astro` | UI yardımcıları |
 | `ResumeColumn.astro` | Skills bölümü accordion kolonları |
 | `CopyRight.astro` | Footer |
+| `Seo.astro` | Canonical, hreflang, paylaşım (og/twitter) etiketleri ve favicon; iki layout da kullanır |
+| `NotFoundPage.astro` | Üç dildeki 404 sayfasının içeriği |
 
 ### E. Stil Sistemi
 
@@ -102,6 +105,8 @@ Layout tarafında `.container`, `.container-narrow` ve `.container-wide` primiti
 - **Yeni bileşen eklerken:** `<style>` bloğu açma, Tailwind arbitrary value veya global.css `@layer` kullan
 - **Animasyon eklerken:** @keyframes → global.css, token → @theme, class → @layer components
 - **Container stratejisi:** Varsayılan section shell'i için .container, daha dar içerik blokları için .container-narrow, daha geniş kahraman / vitrin alanları için .container-wide kullanılmaya devam eder
+- **404 sayfaları:** Cloudflare Pages dil klasöründe `404.html` arar; `astro.config.mjs` içindeki `localized-404` adımı derleme sonunda dosyaları bu ada taşır. Kökte `404.html` olmazsa olmayan her adres ana sayfayı 200 koduyla verir
+- **Paylaşım görseli:** `public/img/paylasim.jpg` (1200x630); blog teması da bu adresi kullanır, taşınmamalı ve silinmemeli
 - **Astro Kod Tabanını Koruma (MANDATORY):** Blogger teması üzerinde çalışırken, kullanıcı tarafından açıkça talep edilmedikçe orijinal Astro kaynak kodlarına (`src/` altındaki `.astro`, `.css`, `.ts` vb. dosyalar) kesinlikle dokunulmamalıdır. Astro kodları projenin ana referans kaynağıdır.
 
 ---

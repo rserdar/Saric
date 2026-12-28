@@ -1,0 +1,42 @@
+---
+// Asıl adres, dil karşılıkları ve paylaşım etiketleri; iki düzenin de <head> bölümünde kullanılır
+import type { Locale } from '../lib/site';
+import { defaultLocale, getLocalePath, locales } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Locale;
+  noindex?: boolean;
+}
+
+const { title, description, lang, noindex = false } = Astro.props;
+const ogLocales: Record<Locale, string> = { tr: 'tr_TR', en: 'en_US', bs: 'bs_BA' };
+const absolute = (path: string) => new URL(path, Astro.site).href;
+
+// Dil önekinden arındırılmış yol: /en/links/ → links/
+const path = Astro.url.pathname.replace(/^\/(?:en|bs)(?=\/|$)/, '').replace(/^\/|\/$/g, '');
+const pageUrl = (locale: Locale) => absolute(`${getLocalePath(locale)}${path ? `${path}/` : ''}`);
+const image = absolute('/img/paylasim.jpg');
+---
+
+{noindex ? <meta name="robots" content="noindex" /> : (
+  <>
+    <link rel="canonical" href={pageUrl(lang)} />
+    {locales.map((locale) => <link rel="alternate" hreflang={locale} href={pageUrl(locale)} />)}
+    <link rel="alternate" hreflang="x-default" href={pageUrl(defaultLocale)} />
+    <meta property="og:url" content={pageUrl(lang)} />
+  </>
+)}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Serdar Yavuz" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Serdar Yavuz" />
+<meta property="og:locale" content={ogLocales[lang]} />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />

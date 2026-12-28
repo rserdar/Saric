@@ -1,0 +1,31 @@
+---
+import type { Locale } from '../lib/site';
+import { getLocalePath, getLocalizedPath } from '../lib/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = {
+  tr: { title: 'Sayfa bulunamadı', text: 'Aradığın sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.', home: 'Ana sayfaya dön', portfolio: 'Projelere göz at' },
+  en: { title: 'Page not found', text: 'The page you are looking for may have been moved, deleted, or never existed.', home: 'Return to home', portfolio: 'Browse projects' },
+  bs: { title: 'Stranica nije pronađena', text: 'Stranica koju tražite je možda premještena, obrisana ili nikada nije postojala.', home: 'Povratak na početnu', portfolio: 'Pogledaj projekte' },
+}[lang];
+const linkClass = 'inline-flex items-center justify-center rounded-full border-2 border-custom px-8 py-3 font-secondary font-medium transition-colors duration-300';
+---
+
+<BaseLayout title={`${copy.title} | Serdar Yavuz`} description={copy.text} lang={lang} noindex>
+  <main class="flex min-h-[78vh] items-center justify-center px-6 pb-20 pt-36 text-center">
+    <div class="max-w-[640px]">
+      <p class="font-secondary text-[96px] font-bold leading-none text-custom sm:text-[150px]">404</p>
+      <h1 class="mt-4 font-secondary text-[32px] font-medium leading-tight text-dark dark:text-white sm:text-[44px]">{copy.title}</h1>
+      <p class="mt-4 text-lg text-muted dark:text-white/80">{copy.text}</p>
+      <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a href={getLocalePath(lang)} class={`${linkClass} bg-custom text-white hover:bg-transparent hover:text-custom`}>{copy.home}</a>
+        <a href={getLocalizedPath(lang, '#portfolio')} class={`${linkClass} text-dark hover:bg-custom hover:text-white dark:text-white`}>{copy.portfolio}</a>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
