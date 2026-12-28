@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateUrl='rockpool.xml' b:templateVersion='1.0.0' expr:dir='data:view.isLayoutMode ? &quot;ltr&quot; : data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+  <b:attr name='xmlns' value=''/>
+  <b:attr name='xmlns:b' value=''/>
+  <b:attr name='xmlns:expr' value=''/>
+  <b:attr name='xmlns:data' value=''/>
+  <b:comment>
+    Bu dosyayı elle düzenleme. blogger/tema/ içindeki kaynaklardan üretilir: node blogger/tema/derle.mjs
+  </b:comment>
+  <head>
+    <meta content='width=device-width, initial-scale=1' name='viewport'/>
+    <title>
+      <b:if cond='data:view.isError'>Sayfa bulunamadı | </b:if>
+      <b:if cond='data:view.isSearch or data:view.isArchive'><b:eval expr='data:blog.pageName ? data:blog.pageName + &quot; | &quot; : &quot;&quot;'/></b:if>
+      <data:view.title/>
+    </title>
+    <b:include name='site-bilgisi'/>
+    <b:comment>Tarayıcı çubuğunun rengi; karanlık modda bas.js değiştirir. all-head-content boş bir tane daha basar, tarayıcı geçerli olanı kullanır.</b:comment>
+    <meta content='#faf7f3' name='theme-color'/>
+    <b:comment>Blogger yazının metnini head içinde vermiyor (yalnız başlık ve görsel dolu). Arama açıklaması yazılmamış yazıda buraya blogun tanıtımı gelir, meta description'ı tema.js yazının başından üretir.</b:comment>
+    <meta expr:content='data:view.description.escaped' property='og:description'/>
+    <b:include data='blog' name='all-head-content'/>
+    <meta expr:content='data:view.isPost ? &quot;article&quot; : &quot;website&quot;' property='og:type'/>
+    <meta content='summary_large_image' name='twitter:card'/>
+    <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
+    <script>//<![CDATA[
+@@BAS_JS@@
+//]]></script>
+    <style>/*<![CDATA[*/@@CSS@@/*]]>*/</style>
+    <b:skin version='1.0.0'><![CDATA[/* Stiller yukarıdaki blokta; Blogger bu etiketin var olmasını ister */]]></b:skin>
+
+    <b:template-skin><![CDATA[
+      /* Yalnızca Blogger'ın Yerleşim ekranında kullanılır */
+      body#layout{width:1000px;margin:0 auto 20px;padding:0;font-family:Roboto,sans-serif;background:#f9f9f9}
+      body#layout .yerlesim{display:table;table-layout:fixed;width:100%}
+      body#layout .yerlesim > main,body#layout .yerlesim > aside{display:table-cell;vertical-align:top}
+      body#layout .alt_sutunlar{display:table;table-layout:fixed;width:100%}
+      body#layout .alt_sutunlar > div{display:table-cell;vertical-align:top}
+      body#layout div.section{margin:8px;padding:12px;border:1px dashed #aaa;background:none}
+    ]]></b:template-skin>
+
+    <b:defaultmarkups>
+      <b:defaultmarkup type='Common'>
+        <b:includable id='widget-title'>
+          <b:if cond='data:widget.sectionId not in {&quot;mainnav&quot;,&quot;main&quot;,&quot;copyrights&quot;,&quot;social&quot;}'>
+            <b:if cond='data:title != &quot;&quot; or data:widget.type == &quot;PopularPosts&quot;'>
+              <h2 class='bolum_basligi'>
+                <b:if cond='data:widget.type == &quot;Profile&quot;'><svg aria-hidden='true' class='simge'><use href='#i-user'/></svg>
+                <b:elseif cond='data:widget.type == &quot;Label&quot;'/><svg aria-hidden='true' class='simge'><use href='#i-tag'/></svg>
+                <b:elseif cond='data:widget.type == &quot;PopularPosts&quot;'/><svg aria-hidden='true' class='simge'><use href='#i-populer'/></svg>
+                <b:elseif cond='data:widget.type == &quot;BlogArchive&quot;'/><svg aria-hidden='true' class='simge'><use href='#i-arsiv'/></svg>
+                <b:elseif cond='data:widget.type == &quot;ContactForm&quot;'/><svg aria-hidden='true' class='simge'><use href='#i-mail'/></svg>
+                <b:else/><svg aria-hidden='true' class='simge'><use href='#i-file'/></svg>
+                </b:if>
+                <span><b:if cond='data:title != &quot;&quot;'><data:title/><b:else/>Popüler Yazılar</b:if></span>
+              </h2>
+            </b:if>
+          </b:if>
+        </b:includable>
+        <b:includable id='site-bilgisi'>
+          <script type='application/ld+json'>{
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "<data:blog.title.escaped/>",
+            "url": "<data:blog.homepageUrl/>"
+          }</script>
+        </b:includable>
+        <b:includable id='openGraphMetaData'>
+          <b:comment>Blogger'ın kendi paylaşım etiketlerinin yerine geçer (all-head-content çağırır): tek görsel basar. og:description head'in başındadır</b:comment>
+          <meta expr:content='data:blog.title' property='og:site_name'/>
+          <meta expr:content='data:view.url.canonical' property='og:url'/>
+          <meta expr:content='data:view.title.escaped' property='og:title'/>
+          <b:with value='data:widgets.Blog.first.posts filter (p =&gt; p.featuredImage)' var='gorselliler'>
+            <b:if cond='data:gorselliler.notEmpty'>
+              <meta expr:content='resizeImage(data:gorselliler.first.featuredImage, 1200, &quot;1200:630&quot;)' property='og:image'/>
+            </b:if>
+          </b:with>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='LinkList'>
+        <b:includable id='content'>
+          <b:if cond='data:widget.sectionId == &quot;social&quot;'>
+            <ul class='sosyal'>
+              <b:loop values='data:links' var='link'>
+                <li><a expr:aria-label='&quot;Takip et: &quot; + data:link.name' expr:data-ag='data:link.name' expr:href='data:link.target' expr:title='&quot;Takip et: &quot; + data:link.name' rel='noopener' target='_blank'><svg aria-hidden='true' class='simge'><use expr:href='&quot;#i-&quot; + data:link.name'/></svg></a></li>
+              </b:loop>
+            </ul>
+          <b:else/>
+            <ul class='liste'>
+              <b:loop values='data:links' var='link'>
+                <li><a expr:href='data:link.target'><data:link.name/></a></li>
+              </b:loop>
+            </ul>
+          </b:if>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='HTML'>
+        <b:includable id='main'>
+          <b:if cond='data:widget.sectionId == &quot;mainnav&quot;'>
+            <nav aria-label='Ana menü' class='ana_menu'>
+              <ul><data:content/></ul>
+            </nav>
+          <b:else/>
+            <b:include name='widget-title'/>
+            <div class='widget-content'><data:content/></div>
+          </b:if>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='Image'>
+        <b:includable id='content'>
+          <figure>
+            <b:tag cond='data:link' expr:aria-label='data:title != &quot;&quot; ? data:title : &quot;Görsel&quot;' expr:href='data:link' name='a'>
+              <img data-kapak='' expr:alt='data:title' expr:height='data:height' expr:src='data:sourceUrl' expr:width='data:width' loading='lazy'/>
+            </b:tag>
+            <b:if cond='data:caption'><figcaption><data:caption/></figcaption></b:if>
+          </figure>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='PageList'>
+        <b:includable id='pageList'>
+          <ul class='liste'>
+            <b:loop values='data:links' var='link'>
+              <b:include name='pageLink'/>
+            </b:loop>
+          </ul>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='BlogSearch'>
+        <b:includable id='searchForm'>
+          <form class='arama_formu' expr:action='data:blog.searchUrl' role='search'>
+            <input autocomplete='off' expr:value='data:view.isSearch ? data:view.search.query.escaped : &quot;&quot;' aria-label='Bu blogda ara' name='q' placeholder='Bu blogda ara' type='search'/>
+            <button aria-label='Ara' type='submit'><svg aria-hidden='true' class='simge'><use href='#i-search'/></svg></button>
+          </form>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='FeaturedPost,PopularPosts'>
+        <b:includable id='snippetedPosts'>
+          <div class='populer'>
+            <b:loop values='data:posts' var='post'>
+              <a class='mini_kart' expr:href='data:post.url'>
+                <span class='mini_gorsel'>
+                  <b:if cond='data:post.featuredImage'>
+                    <img alt='' data-kapak='' expr:src='resizeImage(data:post.featuredImage, 144, &quot;1:1&quot;)' height='72' loading='lazy' width='72'/>
+                  <b:else/>
+                    <svg aria-hidden='true' class='simge'><use href='#i-image'/></svg>
+                  </b:if>
+                </span>
+                <span class='mini_yazi'><strong><data:post.title/></strong></span>
+              </a>
+            </b:loop>
+          </div>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='Label'>
+        <b:includable id='content'>
+          <b:if cond='data:widget.sectionId == &quot;main&quot;'>
+            <b:include name='ust_cubuk'/>
+          <b:else/>
+            <b:if cond='data:this.display == &quot;cloud&quot;'>
+              <div class='etiket_bulutu'>
+                <b:loop values='data:labels filter (label =&gt; label.name not in {&quot;full_title&quot;, &quot;left_side&quot;, &quot;right_side&quot;, &quot;no_side&quot;})' var='label'>
+                  <a expr:class='&quot;boy_&quot; + data:label.cssSize' expr:href='data:label.url'><data:label.name/></a>
+                </b:loop>
+              </div>
+            <b:else/>
+              <ul class='liste'>
+                <b:loop values='data:labels filter (label =&gt; label.name not in {&quot;full_title&quot;, &quot;left_side&quot;, &quot;right_side&quot;, &quot;no_side&quot;})' var='label'>
+                  <li><a expr:href='data:label.url'><data:label.name/></a><b:if cond='data:this.showFreqNumbers'> <small>(<data:label.count/>)</small></b:if></li>
+                </b:loop>
+              </ul>
+            </b:if>
+          </b:if>
+        </b:includable>
+        <b:includable id='ust_cubuk'>
+          <b:comment>Yazı listesinin üstü: ana sayfada etiket süzgeci, öteki listelerde kırıntı yolu; sağda görünüm düğmeleri</b:comment>
+          <div class='ust_cubuk' id='yazilar'>
+            <b:if cond='data:view.isHomepage'>
+              <nav aria-label='Etiketler' class='suzgec'>
+                <a aria-current='true' data-tumu='' href='/'>Tümü</a>
+                <b:loop values='data:labels filter (label =&gt; label.name not in {&quot;full_title&quot;, &quot;left_side&quot;, &quot;right_side&quot;, &quot;no_side&quot;})' var='label'>
+                  <a expr:href='data:label.url'><data:label.name/></a>
+                </b:loop>
+              </nav>
+            <b:else/>
+              <div class='liste_basligi'>
+                <nav aria-label='Kırıntı yolu' class='kirinti'>
+                  <a href='/'>Anasayfa</a>
+                  <b:if cond='data:view.isLabelSearch'><span>Etiketler</span><b:elseif cond='data:view.isSearch'/><span>Arama</span><b:elseif cond='data:view.isArchive'/><span>Arşiv</span></b:if>
+                </nav>
+                <h1><b:eval expr='data:blog.pageName ? data:blog.pageName : &quot;Tüm yazılar&quot;'/></h1>
+              </div>
+            </b:if>
+            <div aria-label='Görünüm' class='gorunum' role='group'>
+              <button aria-label='Yazıları genişlet' aria-pressed='true' data-gorunum='genis' title='Yazıları genişlet' type='button'><svg aria-hidden='true' class='simge'><use href='#i-genislet'/></svg></button>
+              <button aria-label='Yazıları daralt' aria-pressed='false' data-gorunum='dar' title='Yazıları daralt' type='button'><svg aria-hidden='true' class='simge'><use href='#i-daralt'/></svg></button>
+            </div>
+          </div>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='BlogArchive'>
+        <b:includable id='main'>
+          <b:comment>Aç/kapa davranışı Blogger'ın kendi betiğinden gelir; kimlikler ve hierarchy, toggle, zippy sınıfları değişmemeli</b:comment>
+          <b:include name='widget-title'/>
+          <div class='widget-content arsiv'>
+            <div id='ArchiveList'>
+              <div expr:id='data:widget.instanceId + &quot;_ArchiveList&quot;'>
+                <b:if cond='data:style == &quot;HIERARCHY&quot;'>
+                  <b:include data='data' name='interval'/>
+                <b:else/>
+                  <b:include data='data' name='flat'/>
+                </b:if>
+              </div>
+            </div>
+          </div>
+        </b:includable>
+        <b:includable id='flat' var='data'>
+          <ul class='liste'>
+            <b:loop values='data:data' var='i'>
+              <li><a expr:href='data:i.url'><data:i.name/></a> <small>(<data:i.post-count/>)</small></li>
+            </b:loop>
+          </ul>
+        </b:includable>
+        <b:includable id='interval' var='intervalData'>
+          <b:loop values='data:intervalData' var='interval'>
+            <ul class='hierarchy'>
+              <li expr:class='&quot;archivedate &quot; + data:interval.expclass'>
+                <b:include cond='data:interval.toggleId' data='interval' name='toggle'/>
+                <a class='post-count-link' expr:href='data:interval.url'><data:interval.name/></a>
+                <span class='post-count' dir='ltr'>(<data:interval.post-count/>)</span>
+                <b:include cond='data:interval.data' data='interval.data' name='interval'/>
+                <b:include cond='data:interval.posts' data='interval.posts' name='posts'/>
+              </li>
+            </ul>
+          </b:loop>
+        </b:includable>
+        <b:includable id='posts' var='posts'>
+          <ul class='posts'>
+            <b:loop values='data:posts' var='post'>
+              <li><a expr:href='data:post.url'><data:post.title/></a></li>
+            </b:loop>
+          </ul>
+        </b:includable>
+        <b:includable id='toggle' var='interval'>
+          <a aria-label='Arşivi aç/kapat' class='toggle' href='javascript:void(0)' role='button'><span expr:class='&quot;zippy&quot; + (data:interval.expclass == &quot;expanded&quot; ? &quot; toggle-open&quot; : &quot;&quot;)'><b:if cond='data:interval.expclass == &quot;expanded&quot;'>&#9660;&#160;<b:else/>&#9658;&#160;</b:if></span></a>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='ContactForm'>
+        <b:includable id='content'>
+          <b:comment>Gönderimi Blogger yapar; kimlikler ve contact-form-* sınıfları değişmemeli</b:comment>
+          <form class='iletisim' name='contact-form'>
+            <input class='contact-form-name' expr:aria-label='data:contactFormNameMsg' expr:id='data:widget.instanceId + &quot;_contact-form-name&quot;' expr:placeholder='data:contactFormNameMsg' autocomplete='name' name='name' type='text' value=''/>
+            <input class='contact-form-email' expr:aria-label='data:contactFormEmailMsg' expr:id='data:widget.instanceId + &quot;_contact-form-email&quot;' expr:placeholder='data:contactFormEmailMsg + &quot; *&quot;' autocomplete='email' name='email' type='text' value=''/>
+            <textarea class='contact-form-email-message' expr:aria-label='data:contactFormMessageMsg' expr:id='data:widget.instanceId + &quot;_contact-form-email-message&quot;' expr:placeholder='data:contactFormMessageMsg + &quot; *&quot;' name='email-message' rows='5'/>
+            <input class='contact-form-button contact-form-button-submit dugme' expr:id='data:widget.instanceId + &quot;_contact-form-submit&quot;' expr:value='data:contactFormSendMsg' type='button'/>
+            <p class='contact-form-error-message' expr:id='data:widget.instanceId + &quot;_contact-form-error-message&quot;'/>
+            <p class='contact-form-success-message' expr:id='data:widget.instanceId + &quot;_contact-form-success-message&quot;'/>
+          </form>
+        </b:includable>
+      </b:defaultmarkup>
+
+      <b:defaultmarkup type='Blog'>
+        <b:includable id='main' var='this'>
+          <b:if cond='data:view.isMultipleItems'>
+            <b:if cond='data:posts.length == 0'>
+              <p class='bos_liste'><svg aria-hidden='true' class='simge'><use href='#i-warning'/></svg> Eşleşen yazı bulunamadı.</p>
+            </b:if>
+            <div class='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3' id='yazi_listesi'>
+              <b:loop index='i' values='data:posts' var='post'>
+                <b:include data='post' name='kart'/>
+              </b:loop>
+            </div>
+            <b:if cond='data:olderPageUrl'>
+              <div class='sayfalayici' id='sayfalayici'>
+                <a class='dugme' expr:href='data:olderPageUrl' id='diger_yazilar'>Diğer yayınlar</a>
+              </div>
+            </b:if>
+          <b:else/>
+            <b:loop values='data:posts' var='post'>
+              <b:include data='post' name='yazi'/>
+            </b:loop>
+          </b:if>
+        </b:includable>
+
+        <b:includable id='kart' var='post'>
+          <article class='kart group flex h-full flex-col' expr:data-id='data:post.id'>
+            <a aria-hidden='true' class='kart_gorsel relative block aspect-3/2 overflow-hidden rounded-[16px] bg-neutral-200 dark:bg-white/5' expr:href='data:post.url' tabindex='-1'>
+              <b:if cond='data:post.featuredImage'>
+                <img alt='' class='size-full object-cover transition-transform duration-500 group-hover:scale-105' data-kapak='' decoding='async' expr:loading='data:i == 0 ? &quot;eager&quot; : &quot;lazy&quot;' expr:src='resizeImage(data:post.featuredImage, 720, &quot;3:2&quot;)' height='480' width='720'/>
+              <b:else/>
+                <svg aria-hidden='true' class='simge kapaksiz'><use href='#i-image'/></svg>
+              </b:if>
+            </a>
+            <div class='kart_govde mt-4 flex flex-1 flex-col gap-3 px-2 pb-1.5'>
+              <div class='kart_etiketleri flex h-7 flex-wrap gap-1.5 overflow-hidden font-secondary'>
+                <b:if cond='data:post.labels'>
+                  <b:loop values='data:post.labels filter (label =&gt; label.name not in {&quot;full_title&quot;, &quot;left_side&quot;, &quot;right_side&quot;, &quot;no_side&quot;})' var='label'>
+                    <a class='hap' expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                  </b:loop>
+                <b:else/>
+                  <a class='hap' href='/search'>Blog</a>
+                </b:if>
+              </div>
+              <h2 class='line-clamp-3 text-balance font-secondary text-[24px] font-semibold leading-[1.3]'>
+                <a class='text-dark transition-colors duration-300 hover:text-custom dark:text-white' expr:href='data:post.url'><data:post.title/></a>
+              </h2>
+              <div class='kart_ozet relative'>
+                <b:comment>Blogger özeti keserken biçim etiketlerini (b, i vb.) açık bırakabiliyor; kapatılmazsa sonraki kartlar iç içe geçer</b:comment>
+                <p class='line-clamp-4 text-[15px] leading-relaxed text-muted dark:text-darkmuted'><b:eval expr='data:post.body snippet { length: 160, links: false, linebreaks: false, ellipsis: true }'/>&lt;/b&gt;&lt;/i&gt;&lt;/strong&gt;&lt;/em&gt;&lt;/u&gt;&lt;/s&gt;&lt;/strike&gt;&lt;/small&gt;&lt;/big&gt;&lt;/font&gt;&lt;/code&gt;&lt;/tt&gt;</p>
+              </div>
+              <div class='kart_alt mt-auto flex items-center gap-4 pt-1 font-secondary text-[13px] font-medium text-muted dark:text-darkmuted'>
+                <span class='flex items-center gap-1.5'><svg aria-hidden='true' class='simge'><use href='#i-clock'/></svg><time expr:datetime='data:post.date.iso8601'><data:post.date/></time></span>
+                <b:if cond='data:post.allowComments and data:post.numberOfComments &gt; 0'>
+                  <span class='flex items-center gap-1.5' expr:title='data:post.numberOfComments + &quot; yorum&quot;'><svg aria-hidden='true' class='simge'><use href='#i-comment'/></svg><data:post.numberOfComments/></span>
+                </b:if>
+                <button aria-expanded='false' class='kart_paylas flex min-h-6 cursor-pointer items-center gap-1.5 transition-colors duration-300 hover:text-custom' expr:data-adres='data:post.url' expr:data-baslik='data:post.title' expr:data-gorsel='data:post.featuredImage' type='button'><svg aria-hidden='true' class='simge'><use href='#i-social'/></svg>Paylaş</button>
+              </div>
+            </div>
+          </article>
+        </b:includable>
+
+        <b:includable id='yazi_verisi' var='post'>
+          <b:comment>Arama motorlarına yazının başlığını, tarihini ve yazarını bildirir. Blogger'ın hazır postMeta'sı yayıncıyı "Blogger" yazdığı için kullanılmıyor. Özet burada yok: Blogger kesme işaretini kod olarak basıyor, özeti meta description taşıyor.</b:comment>
+          <script type='application/ld+json'>{
+            "@context": "https://schema.org",
+            "@type": "<b:if cond='data:view.isPage'>WebPage<b:else/>BlogPosting</b:if>",
+            "mainEntityOfPage": "<data:post.url.canonical.jsonEscaped/>",
+            "headline": "<data:post.title.jsonEscaped/>",
+            "datePublished": "<data:post.date.iso8601.jsonEscaped/>",
+            "dateModified": "<data:post.lastUpdated.iso8601.jsonEscaped/>",
+            <b:if cond='data:post.featuredImage'>"image": "<b:eval expr='resizeImage(data:post.featuredImage, 1200, &quot;1200:630&quot;).jsonEscaped'/>",</b:if>
+            "author": { "@type": "Person", "name": "<data:post.author.name.jsonEscaped/>", "url": "<data:blog.homepageUrl.canonical.jsonEscaped/>" },
+            "publisher": { "@type": "Person", "name": "<data:post.author.name.jsonEscaped/>", "url": "<data:blog.homepageUrl.canonical.jsonEscaped/>" }
+          }</script>
+        </b:includable>
+
+        <b:includable id='kirinti_verisi' var='post'>
+          <b:comment>Kırıntı yolunun arama motorlarına bildirilen karşılığı: Anasayfa, ilk etiket, yazı</b:comment>
+          <script type='application/ld+json'>{
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Anasayfa", "item": "<data:blog.homepageUrl.canonical.jsonEscaped/>" },
+              <b:if cond='data:post.labels'><b:with value='data:post.labels filter (label =&gt; label.name not in {&quot;full_title&quot;, &quot;left_side&quot;, &quot;right_side&quot;, &quot;no_side&quot;})' var='etiketler'><b:if cond='data:etiketler.notEmpty'>{ "@type": "ListItem", "position": 2, "name": "<data:etiketler.first.name.jsonEscaped/>", "item": "<data:etiketler.first.url.canonical.jsonEscaped/>" },
+              { "@type": "ListItem", "position": 3, "name": "<data:post.title.jsonEscaped/>" }<b:else/>{ "@type": "ListItem", "position": 2, "name": "<data:post.title.jsonEscaped/>" }</b:if></b:with><b:else/>{ "@type": "ListItem", "position": 2, "name": "<data:post.title.jsonEscaped/>" }</b:if>
+            ]
+          }</script>
+        </b:includable>
+
+        <b:includable id='yazi' var='post'>
+          <b:comment>Başlık her yazıda, kapak görselinin üstünde tüm genişliğe yayılır. Burada b:with içinde b:class kullanma: Blogger yazıyı hiç basmıyor.</b:comment>
+          <article class='yazi' expr:data-id='data:post.id'>
+            <b:include data='post' name='yazi_verisi'/>
+            <b:include data='post' name='kirinti_verisi'/>
+            <header class='yazi_ust'>
+              <b:if cond='data:post.featuredImage'>
+                <b:comment>loading=lazy, tarayıcının görseli bas.js hafifletmeden önce indirmesini önler; bas.js hemen eager yapar. 67vw: üstü karartılı zemin, telefonda 800 piksel yeter.</b:comment>
+                <img alt='' class='yazi_zemini' data-kapak='on' expr:src='resizeImage(data:post.featuredImage, 1200, &quot;16:9&quot;)' expr:srcset='sourceSet(data:post.featuredImage, [480, 800, 1200], &quot;16:9&quot;)' fetchpriority='high' height='675' loading='lazy' sizes='(max-width: 640px) 67vw, 100vw' width='1200'/>
+              </b:if>
+              <nav aria-label='Kırıntı yolu' class='kirinti'>
+                <a href='/'>Anasayfa</a>
+                <b:if cond='data:post.labels'>
+                  <b:loop index='sira' values='data:post.labels filter (label =&gt; label.name not in {&quot;full_title&quot;, &quot;left_side&quot;, &quot;right_side&quot;, &quot;no_side&quot;})' var='label'><b:if cond='data:sira == 0'><span><a expr:href='data:label.url'><data:label.name/></a></span></b:if></b:loop>
+                </b:if>
+              </nav>
+              <h1 class='yazi_basligi'><data:post.title/></h1>
+              <div class='yazi_bilgisi'>
+                <b:if cond='data:view.isPost'>
+                  <span class='yazi_tarihi'><svg aria-hidden='true' class='simge'><use href='#i-clock'/></svg><time expr:datetime='data:post.date.iso8601'><data:post.date/></time></span>
+                </b:if>
+                <div class='yazi_paylas paylas_dugmeleri' expr:data-adres='data:post.url' expr:data-baslik='data:post.title' expr:data-gorsel='data:post.featuredImage'><span><svg aria-hidden='true' class='simge'><use href='#i-social'/></svg>Paylaş</span></div>
+                <button class='kenar_dugmesi hap' type='button'><svg aria-hidden='true' class='simge'><use href='#i-kenar'/></svg><span class='gizle'>Kenar çubuğunu gizle</span><span class='goster'>Kenar çubuğunu göster</span></button>
+                <b:comment>Herkesin kaynağında vardır ama gizlidir; Blogger'ın authorization.css dosyası yalnızca blog sahibine gösterir. Sınıflar span'da durmalı.</b:comment>
+                <span expr:class='&quot;item-control blog-admin &quot; + data:post.postAuthorClass'><a class='hap' expr:href='&quot;https://www.blogger.com/blog/&quot; + (data:view.isPage ? &quot;page&quot; : &quot;post&quot;) + &quot;/edit/&quot; + data:blog.blogId + &quot;/&quot; + data:post.id' rel='nofollow noopener' target='_blank'><svg aria-hidden='true' class='simge'><use href='#i-pencil'/></svg>Düzenle</a></span>
+              </div>
+            </header>
+            <div class='yazi_govde'>
+              <div class='yazi_kart'>
+                <b:comment>Ana sitedeki not defteri kartı: bantlar ve çizim yalnız süstür. Okuma süresini tema.js yazar.</b:comment>
+                <span aria-hidden='true' class='bant bant_sol'/><span aria-hidden='true' class='bant bant_sag'/><span aria-hidden='true' class='bant bant_alt'/>
+                <svg aria-hidden='true' class='parilti' viewBox='0 0 74 74'><path d='M37 6V24M37 50V68M6 37H24M50 37H68M16 16L26 26M48 48L58 58M58 16L48 26M26 48L16 58'/></svg>
+                <div class='kart_ust'><span class='defter'>Not Defteri</span><span class='okuma_suresi' hidden='hidden'/></div>
+                <div class='yazi_icerik' expr:id='&quot;post_body_&quot; + data:post.id'><data:post.body/></div>
+              </div>
+              <b:if cond='data:view.isPost'>
+                <b:include data='post' name='yazi_alti'/>
+              </b:if>
+              <b:include data='post' name='commentPicker'/>
+            </div>
+          </article>
+        </b:includable>
+
+        <b:includable id='yazi_alti' var='post'>
+          <section class='ilgili'>
+            <div class='ilgili_ust'><h2 class='bolum_basligi'><svg aria-hidden='true' class='simge'><use href='#i-file'/></svg><span>İlgili Yazılar</span></h2></div>
+            <div class='kart_seridi'/>
+          </section>
+          <footer class='yazi_etiketleri'>
+            <b:if cond='data:post.allowComments'>
+              <a class='yorum_baglantisi' href='#comments'><svg aria-hidden='true' class='simge'><use href='#i-comment'/></svg><b:if cond='data:post.numberOfComments &gt; 0'><data:post.numberOfComments/> yorum<b:else/>Yorum yaz</b:if></a>
+            </b:if>
+            <b:if cond='data:post.labels'>
+              <b:loop values='data:post.labels filter (label =&gt; label.name not in {&quot;full_title&quot;, &quot;left_side&quot;, &quot;right_side&quot;, &quot;no_side&quot;})' var='label'>
+                <a class='hap' expr:data-etiket='data:label.name' expr:href='data:label.url' rel='tag'>#<data:label.name/></a>
+              </b:loop>
+            </b:if>
+          </footer>
+          <nav aria-label='Önceki ve sonraki yazı' class='komsu'>
+            <b:if cond='data:this.newerPageUrl'>
+              <a class='yeni' expr:href='data:this.newerPageUrl' rel='next'><svg aria-hidden='true' class='simge'><use href='#i-sol'/></svg><span>Daha yeni</span></a>
+            </b:if>
+            <b:if cond='data:this.olderPageUrl'>
+              <a class='eski' expr:href='data:this.olderPageUrl' rel='prev'><span>Daha eski</span><svg aria-hidden='true' class='simge'><use href='#i-sag'/></svg></a>
+            </b:if>
+          </nav>
+        </b:includable>
+
+        <b:includable id='commentPicker' var='post'>
+          <b:comment>Yorumlar: listeyi ve yanıt formunu Blogger'ın kendi betikleri kurar. Aşağıdaki kimlikler ve comment-* sınıfları onların beklediği adlardır.</b:comment>
+          <b:if cond='data:post.allowComments'>
+            <section class='yorumlar' expr:data-embed='data:post.embedCommentForm' expr:data-num-comments='data:post.numberOfComments' id='comments'>
+              <b:class cond='data:post.showThreadedComments' name='threaded'/>
+              <span aria-hidden='true' class='bant bant_sol'/><span aria-hidden='true' class='bant bant_sag'/><span aria-hidden='true' class='bant bant_alt'/>
+              <h2><svg aria-hidden='true' class='simge'><use href='#i-comments'/></svg>Yorumlar</h2>
+              <div class='yorumlar_ic'>
+                <b:if cond='data:post.showThreadedComments'>
+                  <b:include data='post' name='threadedComments'/>
+                <b:else/>
+                  <b:include data='post' name='comments'/>
+                </b:if>
+              </div>
+            </section>
+          </b:if>
+        </b:includable>
+        <b:includable id='threadedCommentJs' var='post'>
+          <b:template-script inline='true' name='threaded_comments'/>
+          <script>blogger.widgets.blog.initThreadedComments(<data:post.commentJso/>,<data:post.commentMsgs/>,<data:post.commentConfig/>);</script>
+        </b:includable>
+        <b:includable id='threadedComments' var='post'>
+          <b:include cond='data:post.embedCommentForm' data='post' name='threadedCommentJs'/>
+          <div id='comment-holder'><data:post.commentHtml/></div>
+          <b:include data='post' name='yorum_sonu'/>
+        </b:includable>
+        <b:includable id='comments' var='post'>
+          <b:if cond='data:post.comments'>
+            <div expr:id='data:widget.instanceId + &quot;_comments-block-wrapper&quot;'>
+              <ol id='comments-block'>
+                <b:loop values='data:post.comments' var='comment'>
+                  <b:include data='comment' name='commentItem'/>
+                </b:loop>
+              </ol>
+            </div>
+          </b:if>
+          <b:if cond='data:post.embedCommentForm'>
+            <b:include data='post' name='yorum_sonu'/>
+          <b:else/>
+            <p><a class='dugme' expr:href='data:post.commentsUrl' expr:onclick='data:post.commentsUrlOnclick'>Yorum yaz</a></p>
+          </b:if>
+        </b:includable>
+        <b:includable id='commentItem' var='comment'>
+          <li class='comment' expr:id='&quot;c&quot; + data:comment.id'>
+            <div class='avatar-image-container'>
+              <b:if cond='data:blog.enabledCommentProfileImages'>
+                <img alt='' expr:src='resizeImage(data:comment.authorAvatarSrc, 80, &quot;1:1&quot;)' height='45' loading='lazy' width='45'/>
+              </b:if>
+            </div>
+            <div class='comment-block'>
+              <div class='comment-header'>
+                <cite class='user'><b:tag cond='data:comment.authorUrl' expr:href='data:comment.authorUrl' name='a' rel='nofollow'><data:comment.author/></b:tag></cite>
+                <span class='datetime'><a expr:href='data:comment.url' rel='nofollow'><data:comment.timestamp/></a></span>
+              </div>
+              <div class='comment-content'><data:comment.body/></div>
+              <span class='comment-actions'><span expr:class='&quot;item-control &quot; + data:comment.adminClass'><a expr:href='data:comment.deleteUrl'>Sil</a></span></span>
+            </div>
+          </li>
+        </b:includable>
+        <b:includable id='yorum_sonu' var='post'>
+          <b:if cond='data:post.allowNewComments'>
+            <b:include data='post' name='commentForm'/>
+          <b:else/>
+            <p class='yorum_kapali'><svg aria-hidden='true' class='simge'><use href='#i-info'/></svg><data:post.noNewCommentsText/></p>
+          </b:if>
+          <b:if cond='data:showCmtPopup'>
+            <div id='comment-popup'>
+              <iframe allowtransparency='true' frameborder='0' id='comment-actions' name='comment-actions' scrolling='no'/>
+            </div>
+          </b:if>
+        </b:includable>
+        <b:includable id='commentForm' var='post'>
+          <div class='yorum_formu'>
+            <b:if cond='data:this.messages.blogComment != &quot;&quot;'>
+              <p class='yorum_notu'><svg aria-hidden='true' class='simge'><use href='#i-info'/></svg><span><data:this.messages.blogComment/></span></p>
+            </b:if>
+            <b:include data='post' name='commentFormIframeSrc'/>
+            <b:comment>Blogger adresteki skin değerini artık dikkate almıyor, kutu hep beyaz gelir; karanlık modu stil.css çözer</b:comment>
+            <iframe allowtransparency='true' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight ?: &quot;90px&quot;' frameborder='0' id='comment-editor' loading='lazy' name='comment-editor' src='' title='Yorum yaz' width='100%'/>
+            <details class='ifadeler'>
+              <summary class='hap'><svg aria-hidden='true' class='simge'><use href='#i-happy'/></svg>İfadeler</summary>
+              <p>Yorum kutusunda imleci istediğin yere koy, ifadeye tıkla ve yapıştır (Ctrl+V).</p>
+              <div class='ifade_izgarasi'/>
+            </details>
+            <data:post.cmtfpIframe/>
+            <script>BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);</script>
+          </div>
+        </b:includable>
+      </b:defaultmarkup>
+    </b:defaultmarkups>
+    <b:include data='blog' name='google-analytics'/>
+  </head>
+  <body>
+    <b:class cond='data:view.isHomepage' name='anasayfa'/>
+    <b:class cond='data:view.isSingleItem' name='tekil'/>
+    <b:class cond='data:view.isError' name='hata_sayfasi'/>
+    <svg aria-hidden='true' height='0' style='position:absolute' width='0'>@@SIMGELER@@</svg>
+    <a class='atla' href='#icerik'>İçeriğe geç</a>
+
+    <header id='ust_menu'>
+      <div class='container-wide ust_ic'>
+        <a aria-label='Serdar Yavuz, anasayfa' class='logo' href='/'>
+          <img alt='' class='light-only' height='72' src='@@LOGO_ACIK@@' width='340'/>
+          <img alt='' class='dark-only' height='78' src='@@LOGO_KOYU@@' width='340'/>
+        </a>
+        <b:section class='menu_bolumu' id='mainnav' maxwidgets='2' showaddelement='false'>
+          <b:widget id='Header1' locked='true' type='Header' visible='false'/>
+          <b:widget id='HTML1' locked='true' type='HTML' visible='true'/>
+        </b:section>
+        <div class='ust_dugmeler'>
+          <button aria-label='Arama' class='yuvarlak arama_dugmesi' data-ac='arama' type='button'><svg aria-hidden='true' class='simge'><use href='#i-search'/></svg><span>Arama</span></button>
+          <button aria-label='Karanlık modu değiştir' class='yuvarlak' data-mod='' title='Karanlık modu değiştir' type='button'><svg aria-hidden='true' class='simge light-only'><use href='#i-ay'/></svg><svg aria-hidden='true' class='simge dark-only'><use href='#i-gunes'/></svg></button>
+          <button aria-label='Menü' class='menu_dugmesi' data-ac='mobil_menu' type='button'><svg aria-hidden='true' class='simge'><use href='#i-menu'/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <div class='sayfa'>
+      <b:if cond='data:view.isHomepage'>
+@@HERO@@
+      </b:if>
+
+      <div class='yerlesim' id='icerik'>
+        <b:if cond='!data:view.isError'>
+          <main>
+            <b:section class='ana' id='main' maxwidgets='2' showaddelement='false'>
+              <b:widget cond='!data:view.isSingleItem' id='Label1' locked='true' type='Label' visible='true'/>
+              <b:widget id='Blog1' locked='true' type='Blog' version='2' visible='true'/>
+            </b:section>
+          </main>
+          <b:if cond='data:view.isSingleItem or data:view.isLayoutMode'>
+            <aside class='kenar'>
+              <b:section class='kenar_ic' id='sidebar'>
+                <b:widget id='Profile2' locked='false' type='Profile' version='2' visible='true'/>
+                <b:widget id='Label4' locked='false' type='Label' visible='true'/>
+                <b:widget id='PopularPosts1' locked='false' type='PopularPosts' version='2' visible='true'/>
+              </b:section>
+            </aside>
+          </b:if>
+        <b:else/>
+          <main class='hata'>
+            <p class='hata_kodu'>404</p>
+            <h1>Eyvah, sayfa bulunamadı!</h1>
+            <p>Sayfa silinmiş, adresi değişmiş ya da geçici olarak kapalı olabilir. Aramayı deneyebilirsin.</p>
+            <form action='/search' class='arama_formu' role='search'>
+              <input aria-label='Bu blogda ara' autocomplete='off' name='q' placeholder='Bu blogda ara' type='search'/>
+              <button aria-label='Ara' type='submit'><svg aria-hidden='true' class='simge'><use href='#i-search'/></svg></button>
+            </form>
+            <h2 class='bolum_basligi'><svg aria-hidden='true' class='simge'><use href='#i-clock'/></svg><span>Son yazılar</span></h2>
+            <div class='kart_seridi'/>
+          </main>
+        </b:if>
+      </div>
+
+      <footer class='alt_bilgi'>
+        <div class='container-narrow alt_sutunlar'>
+          <b:section class='alt_sutun' id='footer_section_1'>
+            <b:widget id='Profile1' locked='false' type='Profile' version='2' visible='true'/>
+          </b:section>
+          <b:section class='alt_sutun' id='footer_section_2'>
+            <b:widget id='PopularPosts2' locked='false' type='PopularPosts' version='2' visible='true'/>
+          </b:section>
+          <b:section class='alt_sutun' id='footer_section_3'>
+            <b:widget id='Image2' locked='false' type='Image' visible='true'/>
+          </b:section>
+        </div>
+        <b:comment>Tam genişliktedir: karanlık modda gri zemin buradaki ayırıcı çizgiden başlar</b:comment>
+        <div class='alt_serit'>
+          <div class='container-narrow'>
+            <div class='alt_serit_ic'>
+              <b:section id='social' maxwidgets='1'>
+                <b:widget id='LinkList4' locked='true' type='LinkList' visible='true'/>
+              </b:section>
+              <a class='hayalmeyal' href='https://www.esersevinc.com.tr' rel='noopener' target='_blank'>
+                <span class='hayalmeyal_simge'><svg aria-hidden='true' class='simge'><use href='#i-hayalmeyal'/></svg></span>
+                <span>Buradaki yazılar ilgini çekmediyse, bir de <strong>hayalmeyal bir bloğa</strong> göz at</span>
+              </a>
+              <b:section id='copyrights' maxwidgets='1'>
+                <b:widget id='HTML2' locked='true' type='HTML' visible='true'/>
+              </b:section>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <b:if cond='!data:view.isLayoutMode'>
+      <dialog aria-label='Menü' id='mobil_menu'>
+        <button aria-label='Kapat' class='kapat' data-kapat='' type='button'><svg aria-hidden='true' class='simge'><use href='#i-kapat'/></svg></button>
+        <nav aria-label='Mobil menü'><ul/></nav>
+      </dialog>
+      <dialog aria-label='Arama' id='arama'>
+        <form action='/search' class='arama_formu' role='search'>
+          <input aria-label='Bu blogda ara' autocomplete='off' autofocus='autofocus' name='q' placeholder='Ne arıyorsun?' type='search'/>
+          <button aria-label='Ara' type='submit'><svg aria-hidden='true' class='simge'><use href='#i-search'/></svg></button>
+        </form>
+      </dialog>
+      <b:if cond='data:view.isSingleItem'>
+        <dialog aria-label='Görsel' id='gorsel_penceresi'>
+          <button aria-label='Kapat' class='kapat' data-kapat='' type='button'><svg aria-hidden='true' class='simge'><use href='#i-kapat'/></svg></button>
+          <img alt=''/>
+        </dialog>
+      </b:if>
+
+      <div id='ilerleme'>
+        <svg aria-hidden='true' viewBox='0 0 64 64'>
+          <defs>
+            <linearGradient id='ilerleme_rengi' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='#f97316'/><stop offset='.55' stop-color='#f75023'/><stop offset='1' stop-color='#fb923c'/></linearGradient>
+          </defs>
+          <circle class='iz' cx='32' cy='32' r='28'/>
+          <circle class='dolan' cx='32' cy='32' pathLength='1' r='28' stroke='url(#ilerleme_rengi)'/>
+        </svg>
+        <span class='yorunge'/>
+        <button aria-label='Başa dön' title='Başa dön' type='button'><svg aria-hidden='true' class='simge'><use href='#i-yukari'/></svg></button>
+      </div>
+      <b:if cond='data:view.isSingleItem'>
+        <button aria-label='Kenar çubuğunu gizle ya da göster' class='kenar_dugmesi yuzen_dugme' title='Kenar çubuğunu gizle ya da göster' type='button'><svg aria-hidden='true' viewBox='0 0 24 24'><rect height='17' rx='3.5' width='21' x='1.5' y='3.5'/><path class='panel' d='M15 3.5h4a3.5 3.5 0 0 1 3.5 3.5v10a3.5 3.5 0 0 1-3.5 3.5h-4z'/><path class='ok' d='M6.5 8.5 10 12l-3.5 3.5'/></svg></button>
+      </b:if>
+
+      <script>//<![CDATA[
+@@JS@@
+//]]></script>
+    </b:if>
+  </body>
+</html>

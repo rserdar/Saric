@@ -108,55 +108,9 @@ Layout tarafında `.container`, `.container-narrow` ve `.container-wide` primiti
 
 ## 4. Blogger Çalışma Alanı
 
-### A. Aktif ve Referans Dosyalar
+Blogger teması (www.serdar.cc) `blogger/` klasöründedir ve kendi rehberi vardır: [blogger/agents.md](blogger/agents.md). Blogger tarafında çalışmadan önce o dosyayı oku; amaç, dosya yapısı, kurallar, geçiş süreci ve kalan işler oradadır.
 
-- **Aktif çalışma dosyası:** `blogger/Tailwind_Theme.xml`
-- **Koyu tema referansı:** `blogger/theme_dark_v2.4.1.xml`
-- **Aydınlık tema referansı:** `blogger/theme_light_v2.4.1.xml`
-
-### B. Amaç
-
-Blogger ana sayfasını Astro ana sayfasındaki güncel `Home.astro` ve `Header.astro` görünümüne yaklaştırmak. Eski tema üstüne yama atmak yerine kademeli ve izole bloklarla ilerlemek.
-
-### C. Mevcut Durum
-
-- Astro tarafında Tailwind dönüşümü tamamlanmıştır — bu Blogger için gerekli ön koşuldu.
-- Astro tarafındaki otomatik test/snapshot sistemi kaldırılmıştır; parity ve responsive kontroller manuel tur gerektirir.
-- **Blogger tarafında Tailwind dönüşümü devam etmektedir.** `blogger/Tailwind_Theme.xml` aktif çalışma dosyasıdır.
-- Blogger'da legacy tema altyapısı, özel widget yapıları ve eski CSS/JS hâlâ güçlü biçimde etkilidir.
-- Astro'dan Blogger'a birebir kopyalama denemeleri kolayca bozulabilir — Blogger'ın widget sistemi ve skin değişkenleri Tailwind mantığıyla çakışabilir.
-- Blogger sorunlarının önemli kısmı legacy tema altyapısından kaynaklanır; "CSS yanlış mı?" değil, "bu bölüm legacy tema tarafından hâlâ kontrol ediliyor mu?" sorusu önce sorulmalıdır.
-
-### D. Çalışma Kuralları
-
-1. **Doğrudan aktif dosyada çalış:** `blogger/Tailwind_Theme.xml`
-2. **Referans dosyaları bozma:** `theme_dark_v2.4.1.xml` ve `theme_light_v2.4.1.xml` karşılaştırma için korunur
-3. **Bölüm bölüm ilerle:** Büyük HTML/CSS blokları tek seferde taşıma
-4. **Önce altyapı, sonra piksel:** Legacy CSS/JS çakışması varsa önce altyapı sadeleştirilir
-5. **Tek kaynak Astro:** Metin, görsel, spacing, header için referans Astro bileşenleridir
-6. **Aydınlık mod ayrı kontrol:** Koyu mod düzgün görünse bile aydınlık mod ayrıca test edilir
-
-### E. Blogger İçin Önerilen İlerleme Sırası
-
-1. Header → Hero → Hero altı divider
-2. Post grid alanı → filtreler / etiket satırı
-3. Footer / alt bilgi alanı
-4. Her turda koyu ve aydınlık mod karşılaştırması
-
-### F. Karşılaştırma Disiplini
-
-Blogger ile Astro kıyaslanırken ayrı ayrı kontrol edilecekler:
-- Header yüksekliği ve logo boyutu
-- Menü boşlukları ve aktif link rengi
-- Hero içeriğinin soldan başlangıç noktası
-- Avatar boyutu ve skill badge konumları
-- Hero alt divider görünürlüğü
-- Aydınlık mod zemin tonları
-- Post kartları ve footer geçişi
-
-### G. Uygulama Notu
-
-Blogger tarafında bir şey bozulduysa ilk soru "CSS yanlış mı?" değil, "bu bölüm legacy tema tarafından hâlâ etkileniyor mu?" olmalıdır.
+Kısaca: kaynak `blogger/tema/`, derleme `node blogger/tema/derle.mjs`, yüklenecek dosya `blogger/Serdar_Theme.xml`.
 
 ---
 
