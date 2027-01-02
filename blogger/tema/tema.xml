@@ -38,7 +38,7 @@
       /* Yalnızca Blogger'ın Düzen ekranında kullanılır. Bölüm başlıkları b:section'ın name değerinden gelir. */
       body#layout{width:1000px;margin:0 auto 24px;padding:0;font-family:Roboto,sans-serif;color:#2a2932;background:#faf7f3}
       /* Sitenin süsleri burada işe yaramaz; girişteki sosyal simgeler boş madde işareti olarak kalıyordu */
-      body#layout #home,body#layout .atla,body#layout .logo,body#layout .ust_dugmeler,body#layout .hayalmeyal{display:none}
+      body#layout #home,body#layout .atla,body#layout .logo,body#layout .ust_dugmeler,body#layout .hayalmeyal,body#layout .takip_et{display:none}
       body#layout .yerlesim,body#layout .alt_sutunlar{display:table;table-layout:fixed;width:100%}
       body#layout .yerlesim > main,body#layout .yerlesim > aside,body#layout .alt_sutunlar > div.section{display:table-cell;vertical-align:top}
       body#layout .yerlesim > main{width:60%}
@@ -625,6 +625,7 @@
               <b:section id='social' name='Sosyal Medya' maxwidgets='1'>
                 <b:widget id='LinkList4' locked='true' type='LinkList' visible='true'/>
               </b:section>
+              <button aria-expanded='false' class='hap takip_et' data-panel='takip' type='button'><svg aria-hidden='true' class='simge'><use href='#i-rss'/></svg>RSS ile takip et</button>
               <a class='hayalmeyal' href='https://www.esersevinc.com.tr' rel='noopener' target='_blank'>
                 <span class='hayalmeyal_simge'><svg aria-hidden='true' class='simge'><use href='#i-hayalmeyal'/></svg></span>
                 <span>Buradaki yazılar ilgini çekmediyse, bir de <strong>hayalmeyal bir bloğa</strong> göz at</span>

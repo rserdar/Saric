@@ -33,7 +33,7 @@ const DOLU = {
   'video-camera': 'video', forward: 'share', link: 'link', 'chevron-double-right': 'angles-right',
   location: 'location-dot', 'triangle-right': 'caret-right', check: 'check', pencil: 'pencil', disqus: 'comment-dots',
   menu: 'bars', yukari: 'angles-up',
-  populer: 'fire', arsiv: 'calendar-days',
+  populer: 'fire', arsiv: 'calendar-days', rss: 'rss',
 };
 const CIZGI = { clock: 'clock', comment: 'comment', comments: 'comments', user: 'user', mail: 'envelope', copy: 'copy', happy: 'face-smile', file: 'file-lines' };
 

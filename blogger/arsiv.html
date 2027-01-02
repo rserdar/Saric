@@ -106,6 +106,7 @@
     <span role="status">Yazılar yükleniyor…</span>
     <button type="button" id="arsiv_tekrar" hidden="">Tekrar dene</button>
     <button type="button" id="arsiv_sifirla" hidden="">Filtreleri temizle</button>
+    <button type="button" id="arsiv_rastgele" hidden="">Rastgele yazı aç</button>
     <button type="button" id="arsiv_ac" hidden="">Tümünü aç</button>
   </div>
   <div id="arsiv_liste"></div>
@@ -120,6 +121,7 @@
   const alan = bul('input'), yil = bul('#arsiv_yil'), etiket = bul('#arsiv_etiket'), sira = bul('#arsiv_sira');
   const liste = bul('#arsiv_liste'), durum = bul('[role=status]');
   const toplu = bul('#arsiv_ac'), temizle = bul('#arsiv_sifirla'), tekrar = bul('#arsiv_tekrar');
+  const rastgele = bul('#arsiv_rastgele');
   const sade = s => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
   const karsilastir = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' }).compare;
   const aylar = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
@@ -128,7 +130,7 @@
     if (metin != null) oge.textContent = metin;
     return oge;
   };
-  let yazilar = [], cubuklar = [];
+  let yazilar = [], cubuklar = [], gorunen = [];
 
   // Seçimler adreste durur: geri dönünce korunur, süzülmüş liste paylaşılabilir.
   const secimler = { ara: alan, yil, etiket, sira };
@@ -253,6 +255,8 @@
     adreseYaz();
     const yon = ['eski', 'za'].includes(sira.value) ? -1 : 1;
     sonuc.sort((a, b) => yon * (harf ? karsilastir(a.baslik, b.baslik) : Date.parse(b.yayin) - Date.parse(a.yayin)));
+    gorunen = sonuc;
+    rastgele.hidden = sonuc.length < 2;
     durum.textContent = sonuc.length ? sonuc.length + ' yazı' : 'Eşleşen yazı bulunamadı.';
     temizle.hidden = !suz && sira.value === 'yeni';
     const parca = document.createDocumentFragment();
@@ -305,6 +309,10 @@
   alan.addEventListener('input', goster);
   for (const secim of [yil, etiket, sira]) secim.addEventListener('change', goster);
   tekrar.addEventListener('click', yukle);
+  // Listede o an görünenlerden seçer: süzgeç açıksa yalnız o yıl ya da etiketten
+  rastgele.addEventListener('click', () => {
+    location.href = gorunen[Math.floor(Math.random() * gorunen.length)].adres;
+  });
   temizle.addEventListener('click', () => {
     alan.value = yil.value = etiket.value = '';
     sira.value = 'yeni';

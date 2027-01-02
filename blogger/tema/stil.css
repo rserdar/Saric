@@ -636,6 +636,12 @@
     animation: belir 0.2s ease;
     &.paylas_dugmeleri { display: grid; grid-template-columns: repeat(5, 40px); gap: 10px; > :is(a, button) { width: 40px; height: 40px; font-size: 16px; } }
   }
+  .takip_paneli {
+    width: 330px;
+    font: 500 15px/1.5 var(--font-secondary);
+    .takip_yollari { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .hap { height: 36px; padding-inline: 14px; font-size: 14px; }
+  }
   .okuma_paneli {
     width: 270px;
     font: 500 16px/1.4 var(--font-secondary);
@@ -1041,6 +1047,17 @@
     &::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #1cbe59; }
   }
 
+  .eski_yazi {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: rgb(247 80 35 / 0.1);
+    font: 500 15px/1.5 var(--font-secondary);
+    .simge { margin-top: 4px; color: var(--vurgu); }
+  }
+
   .icindekiler {
     background: var(--kutu-soluk); border: 1px solid var(--kenar);
     border-radius: 16px; margin-bottom: 1.5rem; padding-inline: 18px;
@@ -1267,6 +1284,13 @@
       scrollbar-width: none;
     }
     .mini_kart { scroll-snap-align: start; }
+  }
+  /* Ana sayfada "Yıllar önce bu ay": liste geniş olduğu için dört kart sığar */
+  .gecmis {
+    margin-top: 72px;
+    @media (min-width: 1024px) { --adet: 4; }
+    /* Telefonda başlık oklarla aynı satıra sığsın */
+    @media (max-width: 639px) { .bolum_basligi { font-size: 19px; } .bolum_basligi::after { content: none; } }
   }
   .ilgili_ust {
     display: flex;
@@ -1509,6 +1533,7 @@
     text-align: center;
     .dark & { border-color: rgb(255 255 255 / 0.05); }
   }
+  .takip_et { justify-self: center; height: 34px; padding-inline: 14px; }
   /* Arkadaş bloğuna davet: üzerine gelince bisiklet soldan sağa geçer */
   .hayalmeyal {
     display: flex;

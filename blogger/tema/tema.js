@@ -8,6 +8,9 @@
   const bul = (secici, kapsam = document) => kapsam.querySelector(secici);
   const hepsi = (secici, kapsam = document) => [...kapsam.querySelectorAll(secici)];
   const OZEL_ETIKETLER = ['full_title', 'no_side', 'left_side', 'right_side'];
+  // "Yıllar önce yazıldı" notu: ilk listeden etiketi olan, ikinciden olmayan yazıda çıkar
+  const ESKIYEN = ['Teknoloji', 'Android', 'Bilgisayar', 'Programlar', 'KodDefteri', 'Smart Home', 'internet'];
+  const ESKIMEYEN = ['Günlük', 'Eglence', 'Haberler', 'Kisisel'];
 
   /** Öğe kurar: kur('a', { class: 'x', href: '#' }, çocuk, ...) */
   const kur = (ad, ozellikler = {}, ...cocuklar) => {
@@ -104,6 +107,42 @@
     if (e.target.closest('[data-kapat]') || e.target.matches('dialog')) e.target.closest('dialog')?.close();
   });
 
+  /* ---------- Bütün yazıların dizini ----------
+     Arama önerileri, "Yıllar önce bu ay" ve arşiv sayfası (arsiv.html) aynı kaydı paylaşır; alanları birlikte değiştir. */
+
+  const sade = (s) => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
+  const anahtar = 'arama-v1';
+  const dizinAl = async () => {
+    try {
+      const kayit = JSON.parse(sessionStorage.getItem(anahtar));
+      if (Date.now() - kayit?.zaman < 900000 && Array.isArray(kayit.veri) &&
+          kayit.veri.every((g) => g.yayin && Array.isArray(g.etiketler))) return kayit.veri;
+    } catch {}
+    const veri = [];
+    const gorulen = new Set();
+    for (let ilk = 1; ; ) {
+      const { feed } = await getir('/feeds/posts/summary?alt=json&max-results=100&start-index=' + ilk, (y) => y.json());
+      const sayfa = feed.entry ?? [];
+      const once = veri.length;
+      for (const g of sayfa) {
+        const adres = g.link.find((l) => l.rel === 'alternate')?.href;
+        if (!adres || gorulen.has(adres)) continue;
+        gorulen.add(adres);
+        const etiketler = (g.category ?? []).map((k) => k.term);
+        veri.push({
+          adres, baslik: g.title.$t, yayin: g.published.$t, etiketler, tarih: new Date(g.published.$t).toLocaleDateString('tr-TR'),
+          gorsel: g.media$thumbnail?.url, ad: sade(g.title.$t),
+          etiket: sade(etiketler.join(' ')),
+          ozet: sade(g.summary?.$t ?? ''),
+        });
+      }
+      ilk += sayfa.length;
+      if (once === veri.length || ilk > Number(feed.openSearch$totalResults?.$t ?? sayfa.length)) break;
+    }
+    try { sessionStorage.setItem(anahtar, JSON.stringify({ zaman: Date.now(), veri })); } catch {}
+    return veri;
+  };
+
   /* ---------- Arama penceresinde yazı önerileri ---------- */
 
   const arama = bul('#arama');
@@ -113,37 +152,6 @@
     const liste = kur('div', { class: 'oneriler' });
     const panel = kur('div', { class: 'arama_paneli', hidden: '' }, durum, liste);
     arama.append(panel);
-    const sade = (s) => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
-    const anahtar = 'arama-v1';
-    const dizinAl = async () => {
-      try {
-        const kayit = JSON.parse(sessionStorage.getItem(anahtar));
-        if (Date.now() - kayit?.zaman < 900000 && Array.isArray(kayit.veri)) return kayit.veri;
-      } catch {}
-      const veri = [];
-      const gorulen = new Set();
-      for (let ilk = 1; ; ) {
-        const { feed } = await getir('/feeds/posts/summary?alt=json&max-results=100&start-index=' + ilk, (y) => y.json());
-        const sayfa = feed.entry ?? [];
-        const once = veri.length;
-        for (const g of sayfa) {
-          const adres = g.link.find((l) => l.rel === 'alternate')?.href;
-          if (!adres || gorulen.has(adres)) continue;
-          gorulen.add(adres);
-          veri.push({
-            adres, baslik: g.title.$t, tarih: new Date(g.published.$t).toLocaleDateString('tr-TR'),
-            gorsel: g.media$thumbnail?.url, ad: sade(g.title.$t),
-            etiket: sade((g.category ?? []).map((k) => k.term).join(' ')),
-            ozet: sade(g.summary?.$t ?? ''),
-          });
-        }
-        ilk += sayfa.length;
-        if (once === veri.length || ilk > Number(feed.openSearch$totalResults?.$t ?? sayfa.length)) break;
-      }
-      try { sessionStorage.setItem(anahtar, JSON.stringify({ zaman: Date.now(), veri })); } catch {}
-      return veri;
-    };
-
     let dizin, istek;
     const goster = () => {
       const sorgu = sade(alan.value.trim());
@@ -486,6 +494,19 @@
       bul('.kenar_dugmesi', panel).addEventListener('click', kenarDegistir);
       return panel;
     },
+    takip: () => {
+      const akisAdresi = `${location.origin}/feeds/posts/default?alt=rss`;
+      const kopyala = kur('button', { type: 'button', class: 'hap' }, simge('copy'), 'Adresi kopyala');
+      kopyala.addEventListener('click', () => kopyalaVeBildir(akisAdresi, 'RSS adresi kopyalandı'));
+      return kur('div', { class: 'acilir_panel takip_paneli', role: 'dialog', 'aria-label': 'RSS ile takip et' },
+        kur('p', {}, 'Yeni yazılar RSS okuyucuna kendiliğinden düşer. Bloga e-posta adresi vermen gerekmez.'),
+        kur('div', { class: 'takip_yollari' },
+          kur('a', {
+            class: 'hap', target: '_blank', rel: 'noopener',
+            href: `https://feedly.com/i/subscription/feed%2F${encodeURIComponent(akisAdresi)}`,
+          }, simge('rss'), 'Feedly’de aç'),
+          kopyala));
+    },
   };
   const paneller = new Map();
   let acikPanel = null;
@@ -608,18 +629,19 @@
   ];
   const paylasDugmeleri = ({ adres, baslik, gorsel = '' }) => {
     const kopyala = kur('button', { type: 'button', title: 'Bağlantıyı kopyala', 'aria-label': 'Bağlantıyı kopyala' }, simge('copy'));
-    kopyala.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(adres);
-        bildir('Bağlantı kopyalandı');
-      } catch {
-        prompt('Bağlantı:', adres);
-      }
-    });
+    kopyala.addEventListener('click', () => kopyalaVeBildir(adres, 'Bağlantı kopyalandı'));
     return [...PAYLAS.map(([ad, etiket, renk, kalip]) => kur('a', {
       href: kalip(...[adres, baslik, gorsel].map(encodeURIComponent)),
       target: '_blank', rel: 'noopener', title: `Paylaş: ${etiket}`, 'aria-label': `Paylaş: ${etiket}`, style: `--renk:${renk}`,
     }, simge(ad))), kopyala];
+  };
+  const kopyalaVeBildir = async (adres, mesaj) => {
+    try {
+      await navigator.clipboard.writeText(adres);
+      bildir(mesaj);
+    } catch {
+      prompt('Bağlantı:', adres);
+    }
   };
   const bildir = (metin) => {
     const kutu = kur('div', { class: 'bildirim', role: 'status' }, metin);
@@ -688,6 +710,29 @@
     };
     yaklasinca(ilgili, kur_);
   }
+
+  // Yıllar önce bu ay: ana sayfada listenin altına, içinde bulunulan ayın eski yazıları
+  const anaListe = document.body.classList.contains('anasayfa') && bul('#yazi_listesi');
+  if (anaListe) yaklasinca(bul('#sayfalayici') ?? anaListe, async () => {
+    const simdi = new Date();
+    const yilFarki = (g) => simdi.getFullYear() - Number(g.yayin.slice(0, 4));
+    const ay = String(simdi.getMonth() + 1).padStart(2, '0');
+    const uyan = (await dizinAl().catch(() => [])).filter((g) => g.yayin.slice(5, 7) === ay && yilFarki(g) > 0);
+    // Önce her yıldan bir yazı, yer kalırsa aynı yılın ötekileri
+    const sayac = new Map();
+    const secilen = uyan.map((g) => {
+      const sira = sayac.get(yilFarki(g)) ?? 0;
+      sayac.set(yilFarki(g), sira + 1);
+      return { g, sira };
+    }).sort((a, b) => a.sira - b.sira).slice(0, 8).map(({ g }) => g).sort((a, b) => b.yayin.localeCompare(a.yayin));
+    if (!secilen.length) return;
+    const serit = kur('div', { class: 'kart_seridi' }, ...secilen.map((g) => kucukKart(
+      { ...g, tarih: `${yilFarki(g)} yıl önce · ${g.tarih}` }, { en: 600, boy: 400 })));
+    const ust = kur('div', { class: 'ilgili_ust' },
+      kur('h2', { class: 'bolum_basligi' }, simge('arsiv'), kur('span', {}, 'Yıllar önce bu ay')));
+    bul('#icerik main').append(kur('section', { class: 'ilgili gecmis' }, ust, serit));
+    seritOklari(serit, ust);
+  });
 
   // Önceki/sonraki yazının başlığı: sayfanın yalnızca <title> etiketine kadarı okunur
   const baslikOku = (adres) => getir(adres, async (yanit) => {
@@ -832,6 +877,17 @@
     if (sure && kelime > 60) {
       sure.textContent = `${Math.max(1, Math.round(kelime / 200))} dk okuma`;
       sure.hidden = false;
+    }
+
+    // Eskiyen bilgi notu: yalnız teknik yazılarda; günlük ve anı türündekiler eskimez
+    const etiketleri = hepsi('.yazi_etiketleri a[data-etiket]').map((a) => a.dataset.etiket);
+    const yayin = new Date(bul('.yazi_tarihi time')?.dateTime ?? NaN);
+    const bugun = new Date();
+    const yas = bugun.getFullYear() - yayin.getFullYear()
+      - (bugun < new Date(bugun.getFullYear(), yayin.getMonth(), yayin.getDate()) ? 1 : 0);
+    if (yas >= 3 && etiketleri.some((e) => ESKIYEN.includes(e)) && !etiketleri.some((e) => ESKIMEYEN.includes(e))) {
+      icerik.before(kur('p', { class: 'eski_yazi', role: 'note' }, simge('clock'),
+        kur('span', {}, `Bu yazı ${yas} yıl önce yazıldı. Anlatılan program, ayar ve fiyatlar değişmiş olabilir.`)));
     }
 
     hepsi('table', icerik).forEach((tablo) => {
