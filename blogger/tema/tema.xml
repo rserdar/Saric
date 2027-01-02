@@ -35,13 +35,29 @@
     <b:skin version='1.0.0'><![CDATA[/* Stiller yukarıdaki blokta; Blogger bu etiketin var olmasını ister */]]></b:skin>
 
     <b:template-skin><![CDATA[
-      /* Yalnızca Blogger'ın Yerleşim ekranında kullanılır */
-      body#layout{width:1000px;margin:0 auto 20px;padding:0;font-family:Roboto,sans-serif;background:#f9f9f9}
-      body#layout .yerlesim{display:table;table-layout:fixed;width:100%}
-      body#layout .yerlesim > main,body#layout .yerlesim > aside{display:table-cell;vertical-align:top}
-      body#layout .alt_sutunlar{display:table;table-layout:fixed;width:100%}
-      body#layout .alt_sutunlar > div{display:table-cell;vertical-align:top}
-      body#layout div.section{margin:8px;padding:12px;border:1px dashed #aaa;background:none}
+      /* Yalnızca Blogger'ın Düzen ekranında kullanılır. Bölüm başlıkları b:section'ın name değerinden gelir. */
+      body#layout{width:1000px;margin:0 auto 24px;padding:0;font-family:Roboto,sans-serif;color:#2a2932;background:#faf7f3}
+      /* Sitenin süsleri burada işe yaramaz; girişteki sosyal simgeler boş madde işareti olarak kalıyordu */
+      body#layout #home,body#layout .atla,body#layout .logo,body#layout .ust_dugmeler,body#layout .hayalmeyal{display:none}
+      body#layout .yerlesim,body#layout .alt_sutunlar{display:table;table-layout:fixed;width:100%}
+      body#layout .yerlesim > main,body#layout .yerlesim > aside,body#layout .alt_sutunlar > div.section{display:table-cell;vertical-align:top}
+      body#layout .yerlesim > main{width:60%}
+      body#layout .alt_sutunlar{border-collapse:separate;border-spacing:8px 0}
+      body#layout div.section{margin:8px;padding:16px;border:1px solid #eadfd5;border-radius:16px;background:#fff}
+      body#layout div.section h4{margin:0 0 12px;padding:0;color:#c93a12;font-size:16px;font-weight:500;line-height:1.4}
+      body#layout div.section h4:after{display:block;color:#6f6b80;font-size:12px;font-weight:400}
+      body#layout #mainnav h4:after{content:"Sitenin en üstündeki bağlantılar"}
+      body#layout #main h4:after{content:"Ana sayfadaki etiket süzgeci ve yazılar"}
+      body#layout #sidebar h4:after{content:"Yazıların sağında, yalnız geniş ekranda"}
+      body#layout #footer_section_1 h4:after,body#layout #footer_section_2 h4:after,body#layout #footer_section_3 h4:after{content:"Her sayfanın altında"}
+      body#layout #social h4:after{content:"Alt bilgideki yuvarlak simgeler"}
+      body#layout #copyrights h4:after{content:"Sayfanın en altındaki yazı"}
+      body#layout div.section .widget-content{border-radius:10px;background:#faf7f3;box-shadow:inset 0 0 0 1px #eadfd5}
+      body#layout div.section .draggable-widget .widget-content{border-radius:0 10px 10px 0}
+      body#layout div.section .draggable-widget .widget-wrap2{border-radius:10px;background-color:#c93a12}
+      body#layout div.layout-title,body#layout div.layout-widget-description{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      body#layout div.section .add_widget{border:1px dashed #c93a12;border-radius:10px}
+      body#layout div.section .add_widget a{color:#c93a12}
     ]]></b:template-skin>
 
     <b:defaultmarkups>
@@ -540,7 +556,7 @@
           <img alt='' class='light-only' height='72' src='@@LOGO_ACIK@@' width='340'/>
           <img alt='' class='dark-only' height='78' src='@@LOGO_KOYU@@' width='340'/>
         </a>
-        <b:section class='menu_bolumu' id='mainnav' maxwidgets='2' showaddelement='false'>
+        <b:section class='menu_bolumu' id='mainnav' name='Üst Menü' maxwidgets='2' showaddelement='false'>
           <b:widget id='Header1' locked='true' type='Header' visible='false'/>
           <b:widget id='HTML1' locked='true' type='HTML' visible='true'/>
         </b:section>
@@ -560,14 +576,14 @@
       <div class='yerlesim' id='icerik'>
         <b:if cond='!data:view.isError'>
           <main>
-            <b:section class='ana' id='main' maxwidgets='2' showaddelement='false'>
+            <b:section class='ana' id='main' name='Yazı Listesi' maxwidgets='2' showaddelement='false'>
               <b:widget cond='!data:view.isSingleItem' id='Label1' locked='true' type='Label' visible='true'/>
               <b:widget id='Blog1' locked='true' type='Blog' version='2' visible='true'/>
             </b:section>
           </main>
           <b:if cond='data:view.isSingleItem or data:view.isLayoutMode'>
             <aside class='kenar'>
-              <b:section class='kenar_ic' id='sidebar'>
+              <b:section class='kenar_ic' id='sidebar' name='Kenar Çubuğu'>
                 <b:widget id='Profile2' locked='false' type='Profile' version='2' visible='true'/>
                 <b:widget id='Label4' locked='false' type='Label' visible='true'/>
                 <b:widget id='PopularPosts1' locked='false' type='PopularPosts' version='2' visible='true'/>
@@ -591,13 +607,13 @@
 
       <footer class='alt_bilgi'>
         <div class='container-narrow alt_sutunlar'>
-          <b:section class='alt_sutun' id='footer_section_1'>
+          <b:section class='alt_sutun' id='footer_section_1' name='Alt Bilgi: Sol'>
             <b:widget id='Profile1' locked='false' type='Profile' version='2' visible='true'/>
           </b:section>
-          <b:section class='alt_sutun' id='footer_section_2'>
+          <b:section class='alt_sutun' id='footer_section_2' name='Alt Bilgi: Orta'>
             <b:widget id='PopularPosts2' locked='false' type='PopularPosts' version='2' visible='true'/>
           </b:section>
-          <b:section class='alt_sutun' id='footer_section_3'>
+          <b:section class='alt_sutun' id='footer_section_3' name='Alt Bilgi: Sağ'>
             <b:widget id='ContactForm1' locked='false' type='ContactForm' visible='true'/>
             <b:widget id='Image2' locked='false' type='Image' visible='true'/>
           </b:section>
@@ -606,14 +622,14 @@
         <div class='alt_serit'>
           <div class='container-narrow'>
             <div class='alt_serit_ic'>
-              <b:section id='social' maxwidgets='1'>
+              <b:section id='social' name='Sosyal Medya' maxwidgets='1'>
                 <b:widget id='LinkList4' locked='true' type='LinkList' visible='true'/>
               </b:section>
               <a class='hayalmeyal' href='https://www.esersevinc.com.tr' rel='noopener' target='_blank'>
                 <span class='hayalmeyal_simge'><svg aria-hidden='true' class='simge'><use href='#i-hayalmeyal'/></svg></span>
                 <span>Buradaki yazılar ilgini çekmediyse, bir de <strong>hayalmeyal bir bloğa</strong> göz at</span>
               </a>
-              <b:section id='copyrights' maxwidgets='1'>
+              <b:section id='copyrights' name='Telif Satırı' maxwidgets='1'>
                 <b:widget id='HTML2' locked='true' type='HTML' visible='true'/>
               </b:section>
             </div>
