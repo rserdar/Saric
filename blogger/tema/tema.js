@@ -888,6 +888,13 @@
     if (yas >= 3 && etiketleri.some((e) => ESKIYEN.includes(e)) && !etiketleri.some((e) => ESKIMEYEN.includes(e))) {
       icerik.before(kur('p', { class: 'eski_yazi', role: 'note' }, simge('clock'),
         kur('span', {}, `Bu yazı ${yas} yıl önce yazıldı. Anlatılan program, ayar ve fiyatlar değişmiş olabilir.`)));
+    } else if (yas >= 3 && !bul('.yorum_kapali')) {
+      // Öteki eski yazılarda uyarı yerine yorum daveti; yorumu kapalı yazıda çıkmaz
+      const davet = Number(bul('.yorumlar')?.dataset.numComments)
+        ? 'ama sohbet hâlâ açık. Eklemek istediğin bir şey varsa yorumlara yaz.'
+        : 'ama yorumlara hâlâ açık. Eklemek istediğin bir şey varsa ilk yorumu sen yaz.';
+      bul('.yorumlar_ic')?.before(kur('p', { class: 'yorum_daveti' }, simge('clock'),
+        kur('span', {}, `Bu yazı ${yas} yıl önce yazıldı ${davet}`)));
     }
 
     hepsi('table', icerik).forEach((tablo) => {

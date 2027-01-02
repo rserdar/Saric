@@ -1047,7 +1047,7 @@
     &::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #1cbe59; }
   }
 
-  .eski_yazi {
+  .eski_yazi, .yorum_daveti {
     display: flex;
     gap: 10px;
     margin-bottom: 1.5rem;

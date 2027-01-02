@@ -148,6 +148,7 @@ python3 -c "import xml.dom.minidom as m; m.parse('blogger/Serdar_Theme.xml'); pr
 - **Yıllar önce bu ay:** Ana sayfada listenin altında, içinde bulunulan ayın eski yazılarından en çok 8'i (önce her yıldan bir yazı). Bölümü `tema.js` kurar (`.gecmis`), ziyaretçi listenin sonuna yaklaşınca yüklenir; o ay yazı yoksa hiç çıkmaz.
 - **Ortak yazı dizini:** `tema.js` içindeki `dizinAl`, canlı arama ile "Yıllar önce bu ay"a veri verir; `arsiv.html` aynı `arama-v1` kaydını okur. Alan eklenir ya da çıkarılırsa iki dosya birlikte değişmeli.
 - **Eski yazı notu (`.eski_yazi`):** Yayın tarihi en az 3 yıl eski ve teknik etiketli yazıda metnin üstünde çıkar. Etiketler `tema.js` başındaki `ESKIYEN` ve `ESKIMEYEN` listelerindedir; ikinci listeden bir etiket notu kapatır. Yayın tarihi esas alınır, çünkü güncelleme tarihi küçük düzeltmelerle de değişiyor.
+- **Yorum daveti (`.yorum_daveti`):** En az 3 yıllık olup eski yazı notu almayan yazılarda, Yorumlar başlığının altında çıkar. Yorumu olan ve olmayan yazıda metni farklıdır; yorumu kapalı yazıda çıkmaz.
 - **RSS ile takip et:** Footer'da sosyal simgelerin altındaki düğme; paneli `PANELLER.takip` kurar. Düzen ekranında gizlidir.
 - **Rastgele yazı:** `arsiv.html` içindeki düğme, listede o an görünen yazılardan seçer.
 - **Düzen (Yerleşim) ekranının görünümü:** Bölüm adları `b:section`'ın `name` değerinden, renkler ve açıklamalar `tema.xml` içindeki `b:template-skin`'den gelir; ziyaretçi bunları görmez. Bölüm `id`'leri değişmez, Blogger parçaları onlarla eşler. Girişin süsleri (`#home`) o ekranda gizlidir.
