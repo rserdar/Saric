@@ -280,7 +280,8 @@
 
   async function yukle() {
     tekrar.hidden = true;
-    durum.textContent = 'Yazılar yükleniyor…';
+    // Blogger betikteki üç nokta karakterini HTML koduna çevirir, kaçışlı yazım bozulmaz.
+    durum.textContent = 'Yazılar yükleniyor\u2026';
     try {
       yazilar = await oku();
       if (!yazilar.length) { durum.textContent = 'Henüz yazı yok.'; return; }
