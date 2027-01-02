@@ -1285,12 +1285,33 @@
     }
     .mini_kart { scroll-snap-align: start; }
   }
-  /* Ana sayfada "Yıllar önce bu ay": liste geniş olduğu için dört kart sığar */
+  /* Ana sayfada "Yıllar önce bu ay": üstteki listenin kartları ve sütunları, ortalı başlık */
   .gecmis {
+    --tasma: 1.5rem;
     margin-top: 72px;
-    @media (min-width: 1024px) { --adet: 4; }
-    /* Telefonda başlık oklarla aynı satıra sığsın */
-    @media (max-width: 639px) { .bolum_basligi { font-size: 19px; } .bolum_basligi::after { content: none; } }
+    @media (min-width: 640px) { --tasma: 2rem; }
+    @media (max-width: 1023px) { --adet: 2; }
+    @media (max-width: 767px) { --adet: 1.15; }
+    .bolum_basligi {
+      justify-content: center;
+      margin-bottom: 0;
+      font-size: 26px;
+      &::before { content: ""; flex: 1; height: 1px; background: linear-gradient(270deg, rgb(247 80 35 / 0.45), transparent); }
+      @media (max-width: 639px) { font-size: 22px; }
+    }
+    /* Bantlar ve gölge kaydırma alanında kırpılmasın */
+    .kart_seridi {
+      justify-content: safe center;
+      margin: 0 calc(var(--tasma) * -1);
+      padding: 32px var(--tasma) 48px;
+      scroll-padding-inline: var(--tasma);
+    }
+    .mini_gorsel { border-radius: 16px; }
+    .mini_yazi { margin-top: 16px; padding: 0 8px 6px; }
+    .mini_yazi strong { margin-top: 12px; font-size: 21px; line-height: 1.3; }
+    .mini_yazi small { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+    .hap { pointer-events: none; }
+    .serit_oklari { justify-content: center; margin-top: -16px; }
   }
   .ilgili_ust {
     display: flex;

@@ -726,12 +726,18 @@
       return { g, sira };
     }).sort((a, b) => a.sira - b.sira).slice(0, 8).map(({ g }) => g).sort((a, b) => b.yayin.localeCompare(a.yayin));
     if (!secilen.length) return;
-    const serit = kur('div', { class: 'kart_seridi' }, ...secilen.map((g) => kucukKart(
-      { ...g, tarih: `${yilFarki(g)} yıl önce · ${g.tarih}` }, { en: 600, boy: 400 })));
-    const ust = kur('div', { class: 'ilgili_ust' },
-      kur('h2', { class: 'bolum_basligi' }, simge('arsiv'), kur('span', {}, 'Yıllar önce bu ay')));
-    bul('#icerik main').append(kur('section', { class: 'ilgili gecmis' }, ust, serit));
-    seritOklari(serit, ust);
+    // Kartlar üstteki listeyle aynı zemini ve bantları .kart sınıfından alır
+    const serit = kur('div', { class: 'kart_seridi' }, ...secilen.map((g) => {
+      const kart = kucukKart({ ...g, tarih: '' }, { en: 600, boy: 400 });
+      kart.classList.add('kart');
+      bul('.mini_yazi', kart).prepend(kur('span', { class: 'hap' }, `${yilFarki(g)} yıl önce`));
+      bul('small', kart).append(simge('clock'), g.tarih);
+      return kart;
+    }));
+    const bolum = kur('section', { class: 'ilgili gecmis' },
+      kur('h2', { class: 'bolum_basligi' }, simge('arsiv'), kur('span', {}, 'Yıllar önce bu ay')), serit);
+    bul('#icerik main').append(bolum);
+    seritOklari(serit, bolum);
   });
 
   // Önceki/sonraki yazının başlığı: sayfanın yalnızca <title> etiketine kadarı okunur
