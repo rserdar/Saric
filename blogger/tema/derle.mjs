@@ -70,6 +70,9 @@ const parcalar = {
   BAS_JS: await kucuk(oku('bas.js')),
   SIMGELER: simgeler,
   HERO: hero,
+  // Tarayıcı ön yüklemede de avatarın ekrana uygun sürümünü seçsin.
+  AVATAR_SET: hero.match(/<img[^>]*alt='Serdar Yavuz'[^>]*srcset='([^']+)'/)[1],
+  AVATAR_BOY: hero.match(/<img[^>]*alt='Serdar Yavuz'[^>]*sizes='([^']+)'/)[1],
   LOGO_ACIK: logo('logo-acik'),
   LOGO_KOYU: logo('logo-koyu'),
 };

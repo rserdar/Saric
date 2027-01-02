@@ -1,0 +1,321 @@
+<!-- Blogger > Sayfalar > Arşiv: HTML görünümünde eski içeriğin tamamının yerine yapıştırın. -->
+<style>
+.yazi_kart:has(#blog_arsivi) .okuma_suresi { display: none }
+#blog_arsivi {
+  --ince: var(--kenar, #8884);
+  --ton: var(--vurgu, #c93a12);
+  --ikincil: var(--soluk, #686472);
+  --bas: var(--font-secondary, system-ui);
+  font-size: 16px; line-height: 1.5; text-align: left; hyphens: none;
+  container-type: inline-size;
+}
+#blog_arsivi [hidden] { display: none !important }
+#blog_arsivi .sayilar {
+  display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px 0 24px;
+  padding: 16px 0; border: 1px solid var(--ince); border-radius: 18px;
+  background: var(--kutu-soluk, #8881); text-align: center; font: 500 15px/1.4 var(--bas);
+}
+#blog_arsivi .sayilar span + span { border-left: 1px solid var(--ince) }
+#blog_arsivi output { display: block; color: var(--ton); font: 600 32px/1.2 var(--bas) }
+#blog_arsivi .grafik { margin: 0 0 24px; padding-top: 12px; font: 500 12px/1.4 var(--bas) }
+#blog_arsivi .cubuklar { display: flex; height: 96px; border-bottom: 1px solid var(--ince) }
+#blog_arsivi .cubuklar button {
+  position: relative; flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0 1px;
+  display: flex; align-items: flex-end; justify-content: center; font: inherit;
+}
+#blog_arsivi .cubuklar i {
+  width: 100%; max-width: 20px; height: var(--boy); border-radius: 4px 4px 0 0;
+  background: var(--ton); opacity: .45; transition: height .3s, opacity .2s;
+}
+#blog_arsivi .cubuklar button:disabled { cursor: default }
+#blog_arsivi .cubuklar :is(button:hover, button:focus-visible, [aria-pressed=true]) i { opacity: 1 }
+#blog_arsivi .cubuklar button::after {
+  content: attr(data-ipucu); position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50%; z-index: 1;
+  padding: 3px 9px; border: 1px solid var(--ince); border-radius: 8px; background: var(--kutu, Canvas);
+  color: var(--metin, CanvasText); white-space: nowrap; pointer-events: none; opacity: 0;
+}
+#blog_arsivi .cubuklar button:nth-child(-n+3)::after { left: 0; translate: none }
+#blog_arsivi .cubuklar button:nth-last-child(-n+3)::after { left: auto; right: 0; translate: none }
+#blog_arsivi .cubuklar button:is(:hover, :focus-visible)::after { opacity: 1 }
+#blog_arsivi .eksen { display: flex; padding-top: 4px; color: var(--ikincil) }
+#blog_arsivi .eksen span { flex: 1; width: 0; display: flex; justify-content: center; white-space: nowrap }
+#blog_arsivi .secimler { display: grid; grid-template-columns: 1fr 1.6fr 1.4fr; gap: 12px }
+#blog_arsivi label { min-width: 0; font: 500 15px/1.5 var(--bas) }
+#blog_arsivi label:first-child { grid-column: 1 / -1 }
+#blog_arsivi :is(input,select) {
+  display: block; width: 100%; margin-top: 4px; padding: 10px; min-height: 46px;
+  border: 1px solid var(--ince); border-radius: 12px; background: var(--kutu, Canvas);
+  color: var(--metin, CanvasText); font: 16px/1.4 var(--font-primary, system-ui);
+}
+#blog_arsivi :focus-visible { outline: 2px solid var(--ton); outline-offset: 2px }
+#blog_arsivi .islemler { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 14px 0 }
+#blog_arsivi [role=status] { color: var(--ikincil); margin-right: auto; font-size: 14px }
+#blog_arsivi button { color: var(--ton); min-height: 42px; font: 500 16px var(--bas) }
+#blog_arsivi button:hover { text-decoration: underline }
+#blog_arsivi details { border-top: 1px solid var(--ince) }
+#blog_arsivi summary {
+  display: flex; align-items: center; gap: 12px; padding: 14px 4px;
+  list-style: none; cursor: pointer; font: 600 24px/1.3 var(--bas);
+}
+#blog_arsivi summary::-webkit-details-marker { display: none }
+#blog_arsivi summary::after {
+  content: ""; width: 9px; height: 9px; border: solid var(--ton); border-width: 0 2px 2px 0;
+  transform: rotate(45deg); margin: 0 6px 4px auto;
+}
+#blog_arsivi details[open] summary::after { transform: rotate(225deg); margin-bottom: -4px }
+#blog_arsivi summary span { font: 500 14px/1.6 var(--bas); color: var(--ikincil); padding: 1px 10px; background: var(--hap, #8882); border-radius: 20px }
+#blog_arsivi .kayitlar { list-style: none; padding: 0; margin: 0 0 18px 8px; border-left: 1px solid var(--ince) }
+#blog_arsivi li { margin: 0; position: relative }
+#blog_arsivi li::before { content: ""; position: absolute; left: -4px; top: 19px; width: 7px; height: 7px; border-radius: 50%; background: var(--ton) }
+#blog_arsivi .yazi_linki {
+  display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: baseline; padding: 10px 8px 10px 18px;
+  border-radius: 10px; color: inherit; text-decoration: none; overflow-wrap: anywhere;
+}
+#blog_arsivi .alfabetik .yazi_linki { grid-template-columns: 100px 1fr }
+#blog_arsivi time { color: var(--ikincil); font: 500 15px/1.5 var(--bas); font-variant-numeric: tabular-nums }
+#blog_arsivi :is(.yazi_linki,summary):hover { color: var(--ton); background: var(--kutu-soluk, #8881) }
+@container (max-width: 510px) {
+  #blog_arsivi .secimler { grid-template-columns: 1fr 1fr }
+  #blog_arsivi label:nth-child(3) { grid-column: 1 / -1; grid-row: 3 }
+  #blog_arsivi [role=status] { width: 100% }
+  #blog_arsivi .alfabetik .yazi_linki { grid-template-columns: 1fr; gap: 2px }
+}
+</style>
+
+<section id="blog_arsivi" aria-label="Yazı arşivi">
+  <p>Bugüne kadar yazdığım yazılara buradan göz atabilirsin.</p>
+  <div class="sayilar" hidden="">
+    <span><output></output>Yazı</span>
+    <span><output></output>Yıl</span>
+    <span><output></output>Ay</span>
+  </div>
+  <div class="grafik" role="group" aria-label="Yıllara göre yazı sayısı" hidden="">
+    <div class="cubuklar"></div>
+    <div class="eksen" aria-hidden="true"></div>
+  </div>
+  <div class="secimler" hidden="">
+    <label>Arşivde ara<input type="search" placeholder="Başlık, etiket ya da konu…" autocomplete="off" /></label>
+    <label>Yıl<select id="arsiv_yil" autocomplete="off"><option value="">Tüm yıllar</option></select></label>
+    <label>Etiket<select id="arsiv_etiket" autocomplete="off"><option value="">Tüm etiketler</option></select></label>
+    <label>Sıralama<select id="arsiv_sira" autocomplete="off">
+      <option value="yeni">En yeni</option><option value="eski">En eski</option>
+      <option value="az">A → Z</option><option value="za">Z → A</option>
+    </select></label>
+  </div>
+  <div class="islemler">
+    <span role="status">Yazılar yükleniyor…</span>
+    <button type="button" id="arsiv_tekrar" hidden="">Tekrar dene</button>
+    <button type="button" id="arsiv_sifirla" hidden="">Filtreleri temizle</button>
+    <button type="button" id="arsiv_ac" hidden="">Tümünü aç</button>
+  </div>
+  <div id="arsiv_liste"></div>
+  <noscript><a href="/search">Yazılara göz at</a></noscript>
+</section>
+
+<script>
+(() => {
+  'use strict';
+  const kutu = document.getElementById('blog_arsivi');
+  const bul = s => kutu.querySelector(s);
+  const alan = bul('input'), yil = bul('#arsiv_yil'), etiket = bul('#arsiv_etiket'), sira = bul('#arsiv_sira');
+  const liste = bul('#arsiv_liste'), durum = bul('[role=status]');
+  const toplu = bul('#arsiv_ac'), temizle = bul('#arsiv_sifirla'), tekrar = bul('#arsiv_tekrar');
+  const sade = s => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
+  const karsilastir = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' }).compare;
+  const aylar = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  const olustur = (tur, metin) => {
+    const oge = document.createElement(tur);
+    if (metin != null) oge.textContent = metin;
+    return oge;
+  };
+  let yazilar = [], cubuklar = [];
+
+  // Seçimler adreste durur: geri dönünce korunur, süzülmüş liste paylaşılabilir.
+  const secimler = { ara: alan, yil, etiket, sira };
+  function adrestenOku() {
+    const sorgu = new URLSearchParams(location.search);
+    for (const [ad, oge] of Object.entries(secimler)) {
+      const deger = sorgu.get(ad);
+      if (deger && (oge === alan || [...oge.options].some(o => o.value === deger))) oge.value = deger;
+    }
+  }
+  function adreseYaz() {
+    const adres = new URL(location.href);
+    for (const [ad, oge] of Object.entries(secimler)) {
+      const deger = oge.value.trim();
+      if (deger && !(oge === sira && deger === 'yeni')) adres.searchParams.set(ad, deger);
+      else adres.searchParams.delete(ad);
+    }
+    // Safari kısa sürede çok sayıda adres değişikliğini reddeder; arama yine çalışsın.
+    try { if (adres.href !== location.href) history.replaceState(history.state, '', adres); } catch {}
+  }
+
+  // Yazı yazılmayan yıllar da boş yer tutar ki aralar görünsün.
+  function grafikKur(yillar) {
+    const ilk = Number(yillar.at(-1)), son = Number(yillar[0]);
+    for (let y = ilk; y <= son; y++) {
+      const dugme = olustur('button'), etiketi = olustur('span', y % 5 ? '' : y);
+      dugme.type = 'button';
+      dugme.append(olustur('i'));
+      dugme.addEventListener('click', () => {
+        yil.value = yil.value === String(y) ? '' : y;
+        goster();
+      });
+      bul('.cubuklar').append(dugme);
+      bul('.eksen').append(etiketi);
+      cubuklar.push({ y: String(y), dugme });
+    }
+    bul('.grafik').hidden = cubuklar.length < 2;
+  }
+  // Çubuklar arama ve etiketle birlikte değişir; ölçek sabit kalır ki boylar karşılaştırılabilsin.
+  function grafikGuncelle(uyanlar) {
+    const say = liste => liste.reduce((m, g) => m.set(g.yayin.slice(0, 4), (m.get(g.yayin.slice(0, 4)) ?? 0) + 1), new Map());
+    const adet = say(uyanlar), enCok = Math.max(...say(yazilar).values());
+    for (const { y, dugme } of cubuklar) {
+      const n = adet.get(y) ?? 0, secili = yil.value === y;
+      dugme.style.setProperty('--boy', n / enCok * 100 + '%');
+      dugme.disabled = !n && !secili;
+      dugme.dataset.ipucu = y + ': ' + n + ' yazı';
+      dugme.setAttribute('aria-label', y + ', ' + n + ' yazı');
+      dugme.setAttribute('aria-pressed', secili);
+    }
+  }
+
+  // Arama dizinini yayın tarihi ve özgün etiketlerle genişlet. Eski dizinde bu alanlar yok.
+  async function oku() {
+    const anahtar = 'arama-v1';
+    try {
+      const kayit = JSON.parse(sessionStorage.getItem(anahtar));
+      if (Date.now() - kayit?.zaman < 900000 && Array.isArray(kayit.veri) &&
+          kayit.veri.length && kayit.veri.every(g => g.yayin && Array.isArray(g.etiketler) &&
+            new URL(g.adres).origin === location.origin)) return kayit.veri;
+    } catch {}
+    const veri = new Map();
+    for (let ilk = 1; ; ) {
+      const iptal = new AbortController();
+      const sure = setTimeout(() => iptal.abort(), 12000);
+      let feed;
+      try {
+        const yanit = await fetch('/feeds/posts/summary?alt=json&max-results=100&start-index=' + ilk, { signal: iptal.signal });
+        if (!yanit.ok) throw Error();
+        ({ feed } = await yanit.json());
+      } finally { clearTimeout(sure); }
+      const toplam = Number(feed.openSearch$totalResults.$t);
+      const sayfa = feed.entry ?? [];
+      if (!Number.isInteger(toplam) || toplam < 0 || !Array.isArray(sayfa)) throw Error();
+      const once = veri.size;
+      for (const g of sayfa) {
+        const adres = new URL(g.link.find(l => l.rel === 'alternate').href);
+        if (adres.origin !== location.origin) throw Error();
+        const baslik = g.title.$t.trim() || 'Başlıksız yazı';
+        const yayin = g.published.$t;
+        const etiketler = (g.category ?? []).map(k => k.term);
+        veri.set(adres.href, {
+          adres: adres.href, baslik, yayin, etiketler, ad: sade(baslik),
+          tarih: new Date(yayin).toLocaleDateString('tr-TR'), gorsel: g.media$thumbnail?.url,
+          etiket: sade(etiketler.join(' ')), ozet: sade(g.summary?.$t ?? '')
+        });
+      }
+      ilk += sayfa.length;
+      if (ilk > toplam) { if (veri.size !== toplam) throw Error(); break; }
+      if (once === veri.size) throw Error();
+    }
+    const sonuc = [...veri.values()];
+    try { sessionStorage.setItem(anahtar, JSON.stringify({ zaman: Date.now(), veri: sonuc })); } catch {}
+    return sonuc;
+  }
+
+  function satir(g, tam) {
+    const li = olustur('li'), a = olustur('a');
+    const [y, ay, gun] = g.yayin.slice(0, 10).split('-');
+    const tarih = olustur('time', gun + ' ' + aylar[Number(ay) - 1] + (tam ? ' ' + y : ''));
+    tarih.dateTime = g.yayin.slice(0, 10);
+    a.className = 'yazi_linki';
+    a.href = g.adres;
+    a.append(tarih, olustur('span', g.baslik));
+    li.append(a);
+    return li;
+  }
+
+  function dugmeGuncelle() {
+    toplu.textContent = liste.querySelector('details:not([open])') ? 'Tümünü aç' : 'Tümünü kapat';
+  }
+
+  function goster() {
+    const kelimeler = sade(alan.value).split(/\s+/).filter(Boolean);
+    const harf = ['az', 'za'].includes(sira.value);
+    const suz = !!(kelimeler.length || yil.value || etiket.value);
+    // Canlı aramadaki gibi: her kelime başlık, etiket ya da özette geçmeli, sıra önemsiz.
+    const uyanlar = yazilar.filter(g => (!etiket.value || g.etiketler.includes(etiket.value)) &&
+      kelimeler.every(k => [g.ad, g.etiket, g.ozet].some(s => s.includes(k))));
+    const sonuc = uyanlar.filter(g => g.yayin.startsWith(yil.value));
+    grafikGuncelle(uyanlar);
+    adreseYaz();
+    const yon = ['eski', 'za'].includes(sira.value) ? -1 : 1;
+    sonuc.sort((a, b) => yon * (harf ? karsilastir(a.baslik, b.baslik) : Date.parse(b.yayin) - Date.parse(a.yayin)));
+    durum.textContent = sonuc.length ? sonuc.length + ' yazı' : 'Eşleşen yazı bulunamadı.';
+    temizle.hidden = !suz && sira.value === 'yeni';
+    const parca = document.createDocumentFragment();
+    const gruplar = new Map();
+    for (const g of sonuc) {
+      const anahtar = harf ? '' : g.yayin.slice(0, 4);
+      if (!gruplar.has(anahtar)) gruplar.set(anahtar, []);
+      gruplar.get(anahtar).push(g);
+    }
+    for (const [y, grup] of gruplar) {
+      const ul = olustur('ul');
+      ul.className = harf ? 'kayitlar alfabetik' : 'kayitlar';
+      ul.append(...grup.map(g => satir(g, harf)));
+      if (harf) { parca.append(ul); continue; }
+      const bolum = olustur('details'), baslik = olustur('summary', y);
+      baslik.append(olustur('span', grup.length + ' yazı'));
+      bolum.open = suz || !parca.childElementCount;
+      bolum.append(baslik, ul);
+      parca.append(bolum);
+    }
+    liste.replaceChildren(parca);
+    toplu.hidden = gruplar.size < 2;
+    dugmeGuncelle();
+  }
+
+  async function yukle() {
+    tekrar.hidden = true;
+    durum.textContent = 'Yazılar yükleniyor…';
+    try {
+      yazilar = await oku();
+      if (!yazilar.length) { durum.textContent = 'Henüz yazı yok.'; return; }
+      const yillar = [...new Set(yazilar.map(g => g.yayin.slice(0, 4)))].sort().reverse();
+      const aylarToplam = new Set(yazilar.map(g => g.yayin.slice(0, 7))).size;
+      const etiketler = [...new Set(yazilar.flatMap(g => g.etiketler))]
+        .filter(e => !['full_title','no_side','left_side','right_side'].includes(e)).sort(karsilastir);
+      for (const y of yillar) yil.add(new Option(y, y));
+      for (const e of etiketler) etiket.add(new Option(e, e));
+      grafikKur(yillar);
+      adrestenOku();
+      const sayilar = [yazilar.length, yillar.length, aylarToplam];
+      kutu.querySelectorAll('output').forEach((o, i) => { o.value = sayilar[i]; });
+      bul('.sayilar').hidden = bul('.secimler').hidden = false;
+      goster();
+    } catch {
+      durum.textContent = 'Arşiv yüklenemedi. Lütfen tekrar dene.';
+      tekrar.hidden = false;
+    }
+  }
+  alan.addEventListener('input', goster);
+  for (const secim of [yil, etiket, sira]) secim.addEventListener('change', goster);
+  tekrar.addEventListener('click', yukle);
+  temizle.addEventListener('click', () => {
+    alan.value = yil.value = etiket.value = '';
+    sira.value = 'yeni';
+    goster();
+    alan.focus();
+  });
+  liste.addEventListener('toggle', dugmeGuncelle, true);
+  toplu.addEventListener('click', () => {
+    const ac = !!liste.querySelector('details:not([open])');
+    liste.querySelectorAll('details').forEach(d => { d.open = ac; });
+    dugmeGuncelle();
+  });
+  yukle();
+})();
+</script>

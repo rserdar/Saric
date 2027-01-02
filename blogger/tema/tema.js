@@ -1,5 +1,9 @@
 // Temanın tüm davranışları. Dış kütüphane kullanmaz; <body> sonunda çalışır.
 (() => {
+  const kaydet = (ad, deger) => {
+    // Depolama kapalıysa tercih yalnız bu sayfada uygulanır.
+    try { localStorage.setItem(ad, deger); } catch {}
+  };
   const kok = document.documentElement;
   const bul = (secici, kapsam = document) => kapsam.querySelector(secici);
   const hepsi = (secici, kapsam = document) => [...kapsam.querySelectorAll(secici)];
@@ -26,12 +30,25 @@
 
   /* ---------- Yazı akışı ve kartlar ---------- */
 
+  // Süre sınırı yanıt gövdesi okunurken de geçerli.
+  const getir = async (adres, oku) => {
+    const kesici = new AbortController();
+    const sure = setTimeout(() => kesici.abort(), 12000);
+    try {
+      const yanit = await fetch(adres, { signal: kesici.signal });
+      if (!yanit.ok) throw new Error(yanit.status);
+      return await oku(yanit);
+    } finally {
+      clearTimeout(sure);
+      kesici.abort();
+    }
+  };
+
   const akislar = new Map();
   const akis = (etiket, adet) => {
     const adres = `/feeds/posts/summary${etiket ? `/-/${encodeURIComponent(etiket)}` : ''}?alt=json&max-results=${adet}`;
     if (!akislar.has(adres)) {
-      const istek = fetch(adres)
-        .then((y) => { if (!y.ok) throw new Error(y.status); return y.json(); })
+      const istek = getir(adres, (y) => y.json())
         .then(({ feed }) => (feed.entry ?? []).map((g) => ({
           kimlik: g.id.$t.split('post-').pop(),
           baslik: g.title.$t,
@@ -63,7 +80,7 @@
 
   hepsi('[data-mod]').forEach((dugme) => dugme.addEventListener('click', () => {
     const koyu = kok.classList.toggle('dark');
-    localStorage.setItem('theme', koyu ? 'dark' : 'light');
+    kaydet('theme', koyu ? 'dark' : 'light');
     window.cubukRengi();
     hepsi('svg', dugme).forEach((s) => s.animate(
       [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }],
@@ -86,6 +103,103 @@
     // Kapat düğmesi ya da pencerenin dışındaki karartı
     if (e.target.closest('[data-kapat]') || e.target.matches('dialog')) e.target.closest('dialog')?.close();
   });
+
+  /* ---------- Arama penceresinde yazı önerileri ---------- */
+
+  const arama = bul('#arama');
+  if (arama) {
+    const alan = bul('input[name="q"]', arama);
+    const durum = kur('p', { role: 'status' });
+    const liste = kur('div', { class: 'oneriler' });
+    const panel = kur('div', { class: 'arama_paneli', hidden: '' }, durum, liste);
+    arama.append(panel);
+    const sade = (s) => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
+    const anahtar = 'arama-v1';
+    const dizinAl = async () => {
+      try {
+        const kayit = JSON.parse(sessionStorage.getItem(anahtar));
+        if (Date.now() - kayit?.zaman < 900000 && Array.isArray(kayit.veri)) return kayit.veri;
+      } catch {}
+      const veri = [];
+      const gorulen = new Set();
+      for (let ilk = 1; ; ) {
+        const { feed } = await getir('/feeds/posts/summary?alt=json&max-results=100&start-index=' + ilk, (y) => y.json());
+        const sayfa = feed.entry ?? [];
+        const once = veri.length;
+        for (const g of sayfa) {
+          const adres = g.link.find((l) => l.rel === 'alternate')?.href;
+          if (!adres || gorulen.has(adres)) continue;
+          gorulen.add(adres);
+          veri.push({
+            adres, baslik: g.title.$t, tarih: new Date(g.published.$t).toLocaleDateString('tr-TR'),
+            gorsel: g.media$thumbnail?.url, ad: sade(g.title.$t),
+            etiket: sade((g.category ?? []).map((k) => k.term).join(' ')),
+            ozet: sade(g.summary?.$t ?? ''),
+          });
+        }
+        ilk += sayfa.length;
+        if (once === veri.length || ilk > Number(feed.openSearch$totalResults?.$t ?? sayfa.length)) break;
+      }
+      try { sessionStorage.setItem(anahtar, JSON.stringify({ zaman: Date.now(), veri })); } catch {}
+      return veri;
+    };
+
+    let dizin, istek;
+    const goster = () => {
+      const sorgu = sade(alan.value.trim());
+      liste.replaceChildren();
+      panel.hidden = sorgu.length < 2;
+      if (panel.hidden) { durum.textContent = ''; return; }
+      if (!dizin) {
+        durum.textContent = 'Öneriler yükleniyor…';
+        if (!istek) istek = dizinAl().then((veri) => {
+          dizin = veri;
+          if (arama.open) goster();
+        }).catch(() => {
+          istek = null;
+          durum.textContent = 'Öneriler yüklenemedi. Aramak için Enter’a basın.';
+        });
+        return;
+      }
+      // Her kelime başlık, etiket ya da özette geçmeli; sıraları önemsiz. Arşiv sayfası (arsiv.html) da aynı kuralla arar.
+      const kelimeler = sorgu.split(/\s+/);
+      const sonuc = dizin.map((g) => {
+        const puanlar = kelimeler.map((k) => (g.ad.includes(k) ? 3 : g.etiket.includes(k) ? 2 : g.ozet.includes(k) ? 1 : 0));
+        const toplam = puanlar.reduce((a, b) => a + b, 0) / kelimeler.length;
+        return { g, puan: puanlar.includes(0) ? 0 : toplam + (g.ad.startsWith(sorgu) ? 2 : g.ad.includes(sorgu) ? 1 : 0) };
+      }).filter((s) => s.puan).sort((a, b) => b.puan - a.puan).slice(0, 5);
+      durum.textContent = sonuc.length ? sonuc.length + ' yazı önerisi' : 'Öneri bulunamadı.';
+      for (const { g } of sonuc) {
+        if (new URL(g.adres, location.href).origin !== location.origin) continue;
+        const kart = kucukKart(g, { en: 96, boy: 96 });
+        // Başlıkta geçen kelimeleri işaretle; üst üste binenler tek parça olur
+        const aralar = kelimeler.map((k) => [g.ad.indexOf(k), k.length]).filter(([bas]) => bas >= 0).sort((a, b) => a[0] - b[0]);
+        const parcalar = [];
+        let yer = 0;
+        for (const [bas, boy] of aralar) {
+          const ilk = Math.max(bas, yer);
+          if (bas + boy <= ilk) continue;
+          parcalar.push(g.baslik.slice(yer, ilk), kur('mark', {}, g.baslik.slice(ilk, bas + boy)));
+          yer = bas + boy;
+        }
+        if (parcalar.length) bul('strong', kart).replaceChildren(...parcalar, g.baslik.slice(yer));
+        liste.append(kart);
+      }
+      liste.append(kur('a', { class: 'tum_sonuclar', href: '/search?q=' + encodeURIComponent(alan.value.trim()) },
+        sonuc.length ? 'Tüm sonuçları görüntüle' : 'Blogun tamamında ara', simge('sag')));
+    };
+    alan.addEventListener('input', goster);
+    alan.addEventListener('focus', () => { if (panel.hidden) goster(); });
+    arama.addEventListener('close', () => { panel.hidden = true; });
+    arama.addEventListener('keydown', (e) => {
+      if (panel.hidden || e.isComposing || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      const ogeler = [alan, ...hepsi('a', liste)];
+      const i = ogeler.indexOf(e.target);
+      if (i < 0 || ogeler.length === 1) return;
+      e.preventDefault();
+      ogeler[(i + (e.key === 'ArrowDown' ? 1 : -1) + ogeler.length) % ogeler.length].focus();
+    });
+  }
 
   /* ---------- Üst menü ---------- */
 
@@ -114,8 +228,10 @@
       const dugmeler = etiketler.map((etiket) => kur('a', { href: etiketAdresi(etiket) }, simge('tag'), etiket));
       const sec = async (sira) => {
         dugmeler.forEach((d, i) => d.classList.toggle('secili', i === sira));
-        const yazilar = await akis(etiketler[sira], 3).catch(() => []);
-        if (dugmeler[sira].classList.contains('secili')) icerik.replaceChildren(...yazilar.map((y) => kucukKart(y)));
+        const yazilar = await akis(etiketler[sira], 3).catch(() => null);
+        if (!dugmeler[sira].classList.contains('secili')) return;
+        if (yazilar?.length) icerik.replaceChildren(...yazilar.map((y) => kucukKart(y)));
+        else icerik.textContent = yazilar ? 'Bu etikette yazı yok.' : 'Yazılar yüklenemedi. Yeniden denemek için etiketi tekrar seç.';
       };
       dugmeler.forEach((d, i) => {
         d.addEventListener('pointerenter', () => sec(i));
@@ -179,23 +295,28 @@
 
   /* ---------- Kaydırma: yapışkan üst menü ve ilerleme halkası ---------- */
 
+  const azHareket = matchMedia('(prefers-reduced-motion: reduce)');
   const ustMenu = bul('#ust_menu');
   const halka = bul('#ilerleme');
   let bekliyor = false;
   const kaydirma = () => {
     bekliyor = false;
-    const oran = Math.min(scrollY / Math.max(kok.scrollHeight - innerHeight, 1), 1);
+    const oran = Math.min(Math.max(0, scrollY) / Math.max(kok.scrollHeight - innerHeight, 1), 1);
     ustMenu?.classList.toggle('yapisik', scrollY >= 100);
     halka?.classList.toggle('gorunur', scrollY >= 100);
     halka?.style.setProperty('--oran', oran.toFixed(4));
   };
-  addEventListener('scroll', () => {
+  const kaydirmaPlanla = () => {
     if (bekliyor) return;
     bekliyor = true;
     requestAnimationFrame(kaydirma);
-  }, { passive: true });
-  requestAnimationFrame(kaydirma);
-  bul('#ilerleme button')?.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  };
+  addEventListener('scroll', kaydirmaPlanla, { passive: true });
+  addEventListener('resize', kaydirmaPlanla);
+  // Yeni kartlar ve geç yüklenen görseller kaydırma mesafesini değiştirir.
+  new ResizeObserver(kaydirmaPlanla).observe(document.body, { box: 'border-box' });
+  kaydirmaPlanla();
+  bul('#ilerleme button')?.addEventListener('click', () => scrollTo({ top: 0 }));
 
   /* ---------- Hero: yazılıp silinen meslekler ---------- */
 
@@ -204,24 +325,34 @@
     const kelimeler = yazan.dataset.words.split(',').map((k) => [...k]);
     const renkler = yazan.dataset.colors.split(',');
     const imlec = bul('.cursor');
-    if (imlec) imlec.textContent = '_';
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      yazan.textContent = kelimeler[0].join('');
-    } else {
-      let kelime = 0, harf = 0, yon = 1;
-      const adim = () => {
-        // Hero ekranda değilken boşuna çalışmasın
-        if (document.hidden || scrollY > innerHeight) return setTimeout(adim, 800);
-        yazan.style.color = renkler[kelime % renkler.length];
-        yazan.textContent = kelimeler[kelime].slice(0, harf).join('');
-        let bekle = 100;
-        if (yon > 0 && harf === kelimeler[kelime].length) { yon = -1; bekle = 800; }
-        else if (yon < 0 && harf === 0) { yon = 1; kelime = (kelime + 1) % kelimeler.length; }
-        else harf += yon;
-        return setTimeout(adim, bekle);
-      };
-      adim();
-    }
+    let kelime = 0, harf = 0, yon = 1;
+    let ekranda = false, zamanlayici;
+    const adim = () => {
+      yazan.style.color = renkler[kelime % renkler.length];
+      yazan.textContent = kelimeler[kelime].slice(0, harf).join('');
+      let bekle = 100;
+      if (yon > 0 && harf === kelimeler[kelime].length) { yon = -1; bekle = 800; }
+      else if (yon < 0 && harf === 0) { yon = 1; kelime = (kelime + 1) % kelimeler.length; }
+      else harf += yon;
+      zamanlayici = setTimeout(adim, bekle);
+    };
+    const oynat = () => {
+      clearTimeout(zamanlayici);
+      if (imlec) imlec.textContent = azHareket.matches ? '' : '_';
+      if (azHareket.matches) {
+        yazan.style.color = renkler[0];
+        yazan.textContent = kelimeler[0].join('');
+        kelime = harf = 0;
+        yon = 1;
+      } else if (ekranda && !document.hidden) adim();
+    };
+    // Metin silindiğinde de konumu izleyebilmek için kapsayıcıyı gözle.
+    new IntersectionObserver((kayitlar) => {
+      ekranda = kayitlar.at(-1).isIntersecting;
+      oynat();
+    }).observe(yazan.parentElement);
+    document.addEventListener('visibilitychange', oynat);
+    azHareket.addEventListener('change', oynat);
   }
 
   /* ---------- Yazı listesi: süzgeç, görünüm, diğer yayınlar ---------- */
@@ -231,9 +362,15 @@
     const sayfalar = new Map();
     const sayfaAl = (adres) => {
       if (!sayfalar.has(adres)) {
-        const istek = fetch(adres).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).then((html) => {
+        const istek = getir(adres, (y) => y.text()).then((html) => {
           const belge = new DOMParser().parseFromString(html, 'text/html');
-          return { kartlar: hepsi('#yazi_listesi > *', belge), sonraki: bul('#diger_yazilar', belge)?.getAttribute('href') };
+          const alan = bul('#yazi_listesi', belge);
+          const kartlar = alan ? [...alan.children] : [];
+          const bos = alan?.previousElementSibling?.matches('.bos_liste');
+          if (!alan || (!kartlar.length && !bos) || kartlar.some((k) => !k.matches('article.kart[data-id]'))) {
+            throw new Error('Yazı listesi bulunamadı');
+          }
+          return { kartlar, sonraki: bul('#diger_yazilar', belge)?.getAttribute('href') };
         });
         istek.catch(() => sayfalar.delete(adres));
         sayfalar.set(adres, istek);
@@ -255,46 +392,64 @@
       if (adres) dugme.href = adres;
     };
 
+    // Yalnız son seçimin yanıtı listeyi, sayfalayıcıyı veya hata mesajını değiştirebilir.
+    const suzgec = bul('.suzgec');
+    const ilk = { kartlar: [...liste.children], sonraki: bul('#diger_yazilar')?.getAttribute('href') };
+    let secili = suzgec?.querySelector('[aria-current]');
+    let sonSecim = 0;
+    const hata = () => bildir('Yazılar yüklenemedi. Lütfen tekrar dene.');
+    const isaretle = (secim) => {
+      hepsi('a', suzgec).forEach((d) => {
+        if (d === secim) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+    };
+
     document.addEventListener('click', async (e) => {
       const dugme = e.target.closest('#diger_yazilar');
       if (!dugme || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      if (dugme.ariaBusy === 'true') return;
+      if (dugme.ariaBusy === 'true' || liste.ariaBusy === 'true') return;
+      const secim = sonSecim;
       dugme.ariaBusy = 'true';
       try {
         const { kartlar, sonraki } = await sayfaAl(dugme.href);
+        if (secim !== sonSecim) return;
         const varOlan = new Set(hepsi('[data-id]', liste).map((k) => k.dataset.id));
         liste.append(...kopya(kartlar.filter((k) => !varOlan.has(k.dataset.id))));
         sonrakiYaz(sonraki);
       } catch {
-        location.href = dugme.href;
+        if (secim === sonSecim) hata();
+      } finally {
+        if (secim === sonSecim) dugme.ariaBusy = 'false';
       }
-      dugme.ariaBusy = 'false';
     });
 
-    // Ana sayfadaki etiketler gerçek bağlantıdır; burada sayfadan ayrılmadan listeyi değiştirir
-    const suzgec = bul('.suzgec');
-    const ilk = { kartlar: [...liste.children], sonraki: bul('#diger_yazilar')?.getAttribute('href') };
-    let sonSecim = 0;
     suzgec?.addEventListener('click', async (e) => {
       const dugme = e.target.closest('a');
       if (!dugme || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
       const secim = ++sonSecim;
-      hepsi('a', suzgec).forEach((d) => {
-        if (d === dugme) d.setAttribute('aria-current', 'true');
-        else d.removeAttribute('aria-current');
-      });
+      const devam = bul('#diger_yazilar');
+      if (devam) devam.ariaBusy = 'false';
+      isaretle(dugme);
       liste.ariaBusy = 'true';
       try {
-        const { kartlar, sonraki } = dugme.hasAttribute('data-tumu') ? ilk : await sayfaAl(dugme.href);
+        const tumu = dugme.hasAttribute('data-tumu');
+        const { kartlar, sonraki } = tumu ? ilk : await sayfaAl(dugme.href);
         if (secim !== sonSecim) return;
-        liste.replaceChildren(...kopya(kartlar));
+        // İlk kartları paylaşım düğmelerinin olay dinleyicileriyle birlikte geri koy.
+        liste.replaceChildren(...(tumu ? kartlar : kopya(kartlar)));
+        if (!kartlar.length) liste.append(kur('p', { class: 'bos_liste col-span-full', role: 'status' }, 'Eşleşen yazı bulunamadı.'));
         sonrakiYaz(sonraki);
+        secili = dugme;
       } catch {
-        location.href = dugme.href;
+        if (secim !== sonSecim) return;
+        isaretle(secili);
+        hata();
+      } finally {
+        if (secim === sonSecim) liste.ariaBusy = 'false';
       }
-      liste.ariaBusy = 'false';
     });
   }
 
@@ -304,18 +459,116 @@
   });
   gorunumDugmeleri.forEach((d) => d.addEventListener('click', () => {
     kok.classList.toggle('dar', d.dataset.gorunum === 'dar');
-    localStorage.setItem('gorunum', d.dataset.gorunum);
+    kaydet('gorunum', d.dataset.gorunum);
     gorunumYaz();
   }));
   gorunumYaz();
 
-  // Yazı sayfasında kenar çubuğunu gizle/göster; tercih bütün yazılarda geçerlidir, düzeni stil.css kurar
-  hepsi('.kenar_dugmesi').forEach((d) => d.addEventListener('click', () => {
+  /* ---------- Paylaş ve okuma ayarları panelleri ----------
+     data-panel taşıyan düğme açar. Panel, başlığın maskesi onu kesmesin diye <body> sonuna eklenir. */
+  const PANELLER = {
+    paylas: (dugme) => kur('div', { class: 'acilir_panel paylas_dugmeleri', role: 'dialog', 'aria-label': 'Paylaş' },
+      ...paylasDugmeleri(dugme.dataset)),
+    okuma: () => {
+      const boy = (ad, etiket) => kur('button', { type: 'button', 'data-boy': ad, 'aria-label': `${etiket} yazı`, title: etiket }, 'A');
+      const anahtar = (sinif, ad) => kur('button', { type: 'button', role: 'switch', class: `anahtar ${sinif}` }, ad);
+      const panel = kur('div', { class: 'acilir_panel okuma_paneli', role: 'dialog', 'aria-label': 'Okuma ayarları' },
+        kur('div', { class: 'boylar', role: 'group', 'aria-label': 'Yazı boyutu' },
+          kur('span', {}, 'Yazı boyutu'), boy('kucuk', 'Küçük'), boy('normal', 'Normal'), boy('buyuk', 'Büyük')),
+        anahtar('odak_dugmesi', 'Odak modu'),
+        anahtar('kenar_dugmesi', 'Kenar çubuğu'));
+      hepsi('[data-boy]', panel).forEach((d) => d.addEventListener('click', () => {
+        yeriKoru(() => { kok.dataset.boy = d.dataset.boy; });
+        kaydet('boy', d.dataset.boy);
+        okumaYaz();
+      }));
+      bul('.odak_dugmesi', panel).addEventListener('click', () => odakla(!kok.classList.contains('odak')));
+      bul('.kenar_dugmesi', panel).addEventListener('click', kenarDegistir);
+      return panel;
+    },
+  };
+  const paneller = new Map();
+  let acikPanel = null;
+  const panelYerlestir = () => {
+    if (!acikPanel) return;
+    const { panel, dugme } = acikPanel;
+    const d = dugme.getBoundingClientRect();
+    // Düğme kaydırılıp ekrandan çıktıysa ya da gizlendiyse panel boşta kalmasın
+    if (!d.width || d.bottom < 0 || d.top > innerHeight) { panelKapat(); return; }
+    const altta = d.bottom + 10 + panel.offsetHeight < innerHeight;
+    panel.style.top = `${altta ? d.bottom + 10 : Math.max(d.top - panel.offsetHeight - 10, 10)}px`;
+    panel.style.left = `${Math.max(Math.min(d.left + d.width / 2 - panel.offsetWidth / 2, kok.clientWidth - panel.offsetWidth - 12), 12)}px`;
+  };
+  function panelKapat(odakGeri) {
+    if (!acikPanel) return;
+    const { panel, dugme } = acikPanel;
+    acikPanel = null;
+    panel.hidden = true;
+    dugme.setAttribute('aria-expanded', 'false');
+    if (odakGeri) dugme.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => {
+    const dugme = e.target.closest('button[data-panel]');
+    if (!dugme) {
+      if (!acikPanel?.panel.contains(e.target)) panelKapat();
+      return;
+    }
+    const ayni = acikPanel?.dugme === dugme;
+    panelKapat();
+    if (ayni) return;
+    const ad = dugme.dataset.panel;
+    if (!paneller.has(ad)) {
+      paneller.set(ad, PANELLER[ad](dugme));
+      document.body.append(paneller.get(ad));
+    }
+    const panel = paneller.get(ad);
+    panel.hidden = false;
+    acikPanel = { panel, dugme };
+    dugme.setAttribute('aria-expanded', 'true');
+    okumaYaz();
+    panelYerlestir();
+    bul('button, a', panel).focus({ preventScroll: true });
+  });
+  document.addEventListener('focusin', (e) => {
+    if (acikPanel && !acikPanel.panel.contains(e.target) && e.target !== acikPanel.dugme) panelKapat();
+  });
+  addEventListener('scroll', panelYerlestir, { passive: true });
+  addEventListener('resize', panelYerlestir);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || bul('dialog[open]')) return;
+    if (acikPanel) panelKapat(true);
+    else if (kok.classList.contains('odak')) odakla(false);
+  });
+
+  // Panel düğmeleri o anki seçimi gösterir
+  function okumaYaz() {
+    const secili = kok.dataset.boy ?? 'normal';
+    hepsi('.boylar [data-boy]').forEach((d) => d.setAttribute('aria-pressed', String(d.dataset.boy === secili)));
+    bul('.anahtar.odak_dugmesi')?.setAttribute('aria-checked', String(kok.classList.contains('odak')));
+    bul('.anahtar.kenar_dugmesi')?.setAttribute('aria-checked', String(!kok.classList.contains('kenarsiz')));
+  }
+  // Odak modu kaydedilmez: sonraki sayfa menüsüz açılırsa okuyucu yolunu bulamaz
+  function odakla(ac) {
+    yeriKoru(() => kok.classList.toggle('odak', ac));
+    okumaYaz();
+    panelYerlestir();
+    if (ac) bildir(matchMedia('(pointer: fine)').matches ? 'Odak modu açık. Çıkmak için Esc' : 'Odak modu açık. Çıkmak için Aa düğmesi');
+  }
+  // Satırlar yeniden dizilirken okunan kelime ekranda aynı yerde kalır
+  function yeriKoru(is) {
     const yer = okunanYer();
     const once = yer?.getBoundingClientRect().top;
-    localStorage.setItem('kenar', kok.classList.toggle('kenarsiz') ? 'gizli' : 'acik');
+    is();
     if (yer) scrollBy({ top: yer.getBoundingClientRect().top - once, behavior: 'instant' });
-    if (d.matches('.yuzen_dugme') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  }
+  // Kenar çubuğu tercihi bütün yazılarda geçerlidir, düzeni stil.css kurar
+  function kenarDegistir() {
+    yeriKoru(() => kaydet('kenar', kok.classList.toggle('kenarsiz') ? 'gizli' : 'acik'));
+    okumaYaz();
+  }
+  hepsi('.yuzen_dugme.kenar_dugmesi').forEach((d) => d.addEventListener('click', () => {
+    kenarDegistir();
+    if (!azHareket.matches) {
       d.animate([{ opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.7 }], { duration: 600, easing: 'ease-out', pseudoElement: '::after' });
     }
   }));
@@ -324,6 +577,11 @@
     const govde = bul('.yazi_govde')?.getBoundingClientRect();
     if (!govde || govde.top > 0) return null;
     const nokta = [govde.left + govde.width / 2, innerHeight * 0.3];
+    // Açık panel bu noktanın üstünde durabilir; ölçüm altındaki yazıyı görsün
+    if (acikPanel) acikPanel.panel.style.pointerEvents = 'none';
+    try { return noktadakiYer(nokta); } finally { if (acikPanel) acikPanel.panel.style.pointerEvents = ''; }
+  }
+  function noktadakiYer(nokta) {
     const imlec = document.caretPositionFromPoint?.(...nokta);
     const aralik = imlec ? document.createRange() : document.caretRangeFromPoint?.(...nokta);
     if (imlec) aralik.setStart(imlec.offsetNode, imlec.offset);
@@ -369,8 +627,6 @@
     setTimeout(() => kutu.remove(), 2200);
   };
 
-  hepsi('.yazi_paylas').forEach((kutu) => kutu.append(...paylasDugmeleri(kutu.dataset)));
-
   // Kartlarda düğmeler özetin yerine açılır; ilk tıklamada kurulur
   document.addEventListener('click', (e) => {
     const dugme = e.target.closest('.kart_paylas');
@@ -394,7 +650,7 @@
       const dugme = kur('button', { type: 'button', title: etiket, 'aria-label': etiket }, simge(ad));
       dugme.addEventListener('click', () => serit.scrollBy({
         left: yon * serit.clientWidth,
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        behavior: azHareket.matches ? 'auto' : 'smooth',
       }));
       return dugme;
     };
@@ -434,21 +690,18 @@
   }
 
   // Önceki/sonraki yazının başlığı: sayfanın yalnızca <title> etiketine kadarı okunur
-  const baslikOku = async (adres) => {
-    const kesici = new AbortController();
-    const yanit = await fetch(adres, { signal: kesici.signal });
+  const baslikOku = (adres) => getir(adres, async (yanit) => {
     const okuyucu = yanit.body.pipeThrough(new TextDecoderStream()).getReader();
     let metin = '';
     for (;;) {
       const { value, done } = await okuyucu.read();
       metin += value ?? '';
       const baslik = metin.match(/<title>([\s\S]*?)<\/title>/);
-      if (baslik || done) {
-        kesici.abort();
+      if (baslik || done || metin.length > 65536) {
         return new DOMParser().parseFromString(baslik?.[1] ?? '', 'text/html').body.textContent.trim();
       }
     }
-  };
+  });
   hepsi('.komsu a').forEach((a) => yaklasinca(a, async () => {
     const baslik = await baslikOku(a.href).catch(() => '');
     if (baslik) bul('span', a).textContent = baslik;
@@ -463,22 +716,112 @@
     gozcu.observe(oge);
   }
 
-  // Görsele bağlı görseller sayfadan ayrılmadan büyür
+  /* ---------- Görsel galerisi ----------
+     Görsele bağlı görseller sayfadan ayrılmadan büyür; düğme, ok tuşu ya da parmakla ötekilere geçilir. */
+  const gorselMi = (a) => /\.(jpe?g|png|gif|webp|bmp)$/i.test(kodCoz(a.pathname)) || /googleusercontent\.com|bp\.blogspot\.com/.test(a.host);
   if (icerik) {
     const pencere = bul('#gorsel_penceresi');
+    const buyuk = bul('img', pencere);
+    let galeri = [];
+    let sira = 0;
+    // /s1600-h/ biçimindeki eski adresler görsel değil sayfa döndürür
+    const asilAdres = (a) => a.href.replace(/\/s(\d+)-h\//, '/s$1/');
+    const gorselGoster = (yeni) => {
+      sira = (yeni + galeri.length) % galeri.length;
+      const a = galeri[sira];
+      buyuk.classList.add('bekliyor');
+      buyuk.dataset.asil = asilAdres(a);
+      buyuk.src = window.hafifGorsel(asilAdres(a));
+      buyuk.alt = bul('img', a).alt;
+      bul('.gorsel_yazisi', pencere).textContent = bul('.tr-caption', a.closest('.tr-caption-container') ?? kur('i'))?.textContent.trim() ?? '';
+      bul('.gorsel_sirasi', pencere).textContent = galeri.length > 1 ? `${sira + 1} / ${galeri.length}` : '';
+      // Komşular hazır dursun ki geçişte beklenmesin
+      if (galeri.length > 1) [1, -1].forEach((yon) => {
+        new Image().src = window.hafifGorsel(asilAdres(galeri[(sira + yon + galeri.length) % galeri.length]));
+      });
+    };
+    buyuk.addEventListener('load', () => buyuk.classList.remove('bekliyor'));
+    buyuk.addEventListener('error', () => {
+      const { asil } = buyuk.dataset;
+      if (asil && buyuk.src !== asil) buyuk.src = asil;
+      else buyuk.classList.remove('bekliyor');
+    });
+    const gec = (yon) => { if (galeri.length > 1) gorselGoster(sira + yon); };
+    hepsi('[data-yon]', pencere).forEach((d) => d.addEventListener('click', () => gec(Number(d.dataset.yon))));
+    pencere.addEventListener('keydown', (e) => {
+      const yon = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!yon) return;
+      e.preventDefault();
+      gec(yon);
+    });
+    let dokunus = null;
+    pencere.addEventListener('touchstart', (e) => {
+      // İki parmak ya da yakınlaştırılmış ekran gezinme değildir
+      dokunus = e.touches.length === 1 && (visualViewport?.scale ?? 1) < 1.05 ? e.touches[0] : null;
+    }, { passive: true });
+    pencere.addEventListener('touchend', (e) => {
+      if (!dokunus) return;
+      const x = e.changedTouches[0].clientX - dokunus.clientX;
+      const y = e.changedTouches[0].clientY - dokunus.clientY;
+      dokunus = null;
+      if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) gec(x < 0 ? 1 : -1);
+    }, { passive: true });
     icerik.addEventListener('click', (e) => {
       const baglanti = e.target.closest('a');
       const img = baglanti && bul('img', baglanti);
-      if (!img || e.ctrlKey || e.metaKey) return;
-      const gorselMi = /\.(jpe?g|png|gif|webp|bmp)$/i.test(kodCoz(baglanti.pathname)) || /googleusercontent\.com|bp\.blogspot\.com/.test(baglanti.host);
-      if (!gorselMi) return;
+      if (!img || e.ctrlKey || e.metaKey || !gorselMi(baglanti)) return;
       e.preventDefault();
-      const buyuk = bul('img', pencere);
-      // /s1600-h/ biçimindeki eski adresler görsel değil sayfa döndürür
-      buyuk.src = window.hafifGorsel(baglanti.href.replace(/\/s(\d+)-h\//, '/s$1/'));
-      buyuk.alt = img.alt;
+      // Aynı görsele giden ikinci bağlantı galeride bir kez yer alır
+      const adresler = new Set();
+      galeri = hepsi('a[href]', icerik).filter((a) => bul('img', a) && gorselMi(a) &&
+        (a === baglanti || a.href !== baglanti.href) && !adresler.has(a.href) && adresler.add(a.href));
+      pencere.classList.toggle('tek', galeri.length < 2);
+      gorselGoster(galeri.indexOf(baglanti));
       pencereAc(pencere);
     });
+  }
+
+  /* ---------- Kenar çubuğundaki İçindekiler ----------
+     Son parça olduğu için çubuk sonuna gelince ekranda kalır ve okunan bölümü gösterir. */
+  function kenarIcindekiler(liste, bolumler) {
+    const cubuk = bul('.kenar_ic');
+    const kart = bul('.yazi_kart');
+    if (!cubuk?.childElementCount || !kart) return;
+    const kopya = liste.cloneNode(true);
+    const nav = kur('nav', { 'aria-label': 'Okunan bölüm' }, kopya);
+    const parca = kur('div', { class: 'widget kenar_icindekiler', hidden: '' },
+      kur('h2', { class: 'bolum_basligi' }, simge('file'), kur('span', {}, 'İçindekiler')), nav);
+    cubuk.append(parca);
+    const baglantilar = hepsi('a', kopya);
+    let secili;
+    let planli = false;
+    const guncelle = () => {
+      planli = false;
+      if (!cubuk.offsetHeight) return;
+      // Yazı çubuktan belirgin uzun değilse liste ekrana hiç sabitlenmez, yalnız sayfayı uzatır
+      const oteki = parca.previousElementSibling.getBoundingClientRect().bottom - cubuk.getBoundingClientRect().top;
+      parca.hidden = kart.offsetHeight < oteki + innerHeight;
+      if (parca.hidden) return;
+      const sira = bolumler.findLastIndex((b) => b.getBoundingClientRect().top <= innerHeight * 0.3);
+      const yeni = baglantilar[sira];
+      if (yeni === secili) return;
+      secili?.removeAttribute('aria-current');
+      yeni?.setAttribute('aria-current', 'true');
+      secili = yeni;
+      // Uzun listede okunan satır görünür kalsın; sayfanın kendisi kaymaz
+      if (yeni) nav.scrollTop += yeni.getBoundingClientRect().top - nav.getBoundingClientRect().top - nav.clientHeight / 2;
+    };
+    const planla = () => {
+      if (planli) return;
+      planli = true;
+      requestAnimationFrame(guncelle);
+    };
+    addEventListener('scroll', planla, { passive: true });
+    addEventListener('resize', planla);
+    // Geç yüklenen görseller ve açılan kenar çubuğu boyu değiştirir
+    const gozcu = new ResizeObserver(planla);
+    gozcu.observe(kart);
+    gozcu.observe(cubuk);
   }
 
   /* ---------- Yazı kartı: okuma süresi ve gömülü renkler ---------- */
@@ -497,9 +840,69 @@
       tablo.replaceWith(kap);
       kap.append(tablo);
     });
-    hepsi('h1, h2, h3, h4', icerik).forEach((baslik) => {
+    const tumBasliklar = hepsi('h1, h2, h3, h4, h5, h6', icerik);
+    tumBasliklar.forEach((baslik) => {
+      if (baslik.matches('h5, h6')) return;
       if (!baslik.textContent.trim() && !baslik.firstElementChild?.matches('a, img')) baslik.classList.add('bos_baslik');
     });
+
+    // Düzenleyici bazen aynı görsele yalnız satır sonu içeren ikinci bir bağlantı bırakıyor.
+    const gorselAdresleri = new Set(hepsi('a[href] img', icerik).map((img) => img.closest('a[href]').href));
+    hepsi('a[imageanchor][href]:not([aria-label], [aria-labelledby], [title], [role])', icerik).forEach((a) => {
+      if (gorselAdresleri.has(a.href) && !a.textContent.trim() && !bul(':not(br)', a)) a.removeAttribute('href');
+    });
+
+    // H4 ile başlayıp H3 ile devam eden eski yazılarda iki başlık da H1'in altında yer alır.
+    // Özgün etiketleri ve yazarın belirttiği erişilebilirlik düzeylerini koru.
+    const basliklar = tumBasliklar.filter((b) => !b.matches('.bos_baslik, [hidden]'));
+    if (!basliklar.some((b) => b.matches('h1, [aria-level], [role]'))) {
+      const duzeyler = [];
+      for (const b of basliklar) {
+        const duzey = Number(b.tagName[1]);
+        while (duzeyler.length && duzeyler.at(-1) >= duzey) duzeyler.pop();
+        duzeyler.push(duzey);
+        const seviye = duzeyler.length + 1;
+        if (duzey !== seviye) b.setAttribute('aria-level', seviye);
+      }
+    }
+
+    // Yalnız yazılarda göster. Liste gövdenin dışında kalır, özete ve okuma süresine girmez.
+    if (kelime >= 400 && bul('.yazi_etiketleri')) {
+      const bolumler = basliklar.filter((b) =>
+        !b.closest('h1, pre, code, table, nav, .uk-switcher, [hidden], [aria-hidden="true"]') &&
+        b.textContent.trim() && b.checkVisibility?.({ visibilityProperty: true }) !== false);
+      if (bolumler.length >= 3) {
+        const liste = kur('ul');
+        const kutu = kur('details', { class: 'icindekiler' },
+          kur('summary', {}, 'İçindekiler', kur('span', {}, bolumler.length + ' bölüm')),
+          kur('nav', { 'aria-label': 'İçindekiler' }, liste));
+        kutu.open = matchMedia('(min-width: 1024px)').matches;
+
+        // H4 ile başlayan eski yazılarda da ilk başlık kök düzeyindedir.
+        const ustler = [];
+        for (const b of bolumler) {
+          const ad = b.textContent.trim().replace(/\s+/g, ' ');
+          if (!b.id) {
+            const temel = 'bolum-' + (ad.toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'baslik');
+            let id = temel, sira = 2;
+            while (document.getElementById(id)) id = temel + '-' + sira++;
+            b.id = id;
+          }
+          const seviye = Number(b.getAttribute('aria-level') || b.tagName[1]);
+          while (ustler.length && ustler.at(-1).seviye >= seviye) ustler.pop();
+          const ust = ustler.at(-1);
+          if (ust && !ust.alt) {
+            ust.alt = kur('ul');
+            ust.madde.append(ust.alt);
+          }
+          const madde = kur('li', {}, kur('a', { href: '#' + encodeURIComponent(b.id) }, ad));
+          (ust?.alt ?? liste).append(madde);
+          ustler.push({ seviye, madde });
+        }
+        icerik.before(kutu);
+        kenarIcindekiler(liste, bolumler);
+      }
+    }
 
     // Paragraf başları düzenleyicide birkaç bölünmez boşlukla yapılmış. İki yana yaslanınca her paragrafta
     // başka genişliğe esnedikleri için yerlerine sabit genişlikte bir girinti konur.
@@ -521,8 +924,10 @@
       if (bas.split('\u00a0').length > 2 && !dugum.parentElement.closest('pre, code, table')) girintiler.push(bosluklar);
       bosluklar = null;
     }
-    girintiler.forEach((parcalar) => {
-      if (/center|right|end/.test(getComputedStyle(parcalar[0].parentElement).textAlign)) return;
+    // Her girintiden sonra tarayıcıya stilleri yeniden hesaplatmamak için önce hizaları oku.
+    const soldakiler = girintiler.filter(([ilk]) =>
+      !/center|right|end/.test(getComputedStyle(ilk.parentElement).textAlign));
+    soldakiler.forEach((parcalar) => {
       parcalar.forEach((parca) => { parca.data = parca.data.trimStart(); });
       parcalar[0].before(kur('span', { class: 'girinti' }));
     });
@@ -530,11 +935,16 @@
     // Eski yazılarda renkler metnin içine yazılmış; biri açık, öteki koyu zeminde okunmuyor.
     // Rengin tonu korunur, zeminle karşıtlığı 4,5 olana dek açılır ya da koyulaştırılır.
     const deneme = icerik.parentElement.appendChild(kur('i', { hidden: '' }));
+    // Yalnız sabit renkler önbelleğe alınır.
+    const renkler = new Map();
     const coz = (renk) => {
+      if (renkler.has(renk)) return renkler.get(renk);
       deneme.style.color = '';
       deneme.style.color = renk;
       const [r, g, b, a = 1] = getComputedStyle(deneme).color.match(/[\d.]+/g).map(Number);
-      return deneme.style.color && a > 0.5 ? [r, g, b] : null;
+      const sonuc = deneme.style.color && a > 0.5 ? [r, g, b] : null;
+      if (/^(#|rgba?\()/i.test(renk)) renkler.set(renk, sonuc);
+      return sonuc;
     };
     const isik = (renk) => {
       const [r, g, b] = renk.map((k) => (k / 255 <= 0.04045 ? k / 255 / 12.92 : ((k / 255 + 0.055) / 1.055) ** 2.4));
@@ -545,7 +955,7 @@
       return (x + 0.05) / (y + 0.05);
     };
     const gri = (renk) => Math.max(...renk) - Math.min(...renk) < 24;
-    const okunur = (renk, zemin) => {
+    const kontrastAyarla = (renk, zemin) => {
       if (karsitlik(renk, zemin) >= 4.5) return `rgb(${renk})`;
       const hedef = isik(zemin) > 0.18 ? 0 : 255;
       if (gri(renk)) return hedef ? '#dedde8' : '#2a2932';
@@ -554,6 +964,12 @@
         sonuc = renk.map((k) => Math.round(k + (hedef - k) * oran));
       }
       return `rgb(${sonuc})`;
+    };
+    const tonlar = new Map();
+    const okunur = (renk, zemin) => {
+      const anahtar = `${renk}:${zemin}`;
+      if (!tonlar.has(anahtar)) tonlar.set(anahtar, kontrastAyarla(renk, zemin));
+      return tonlar.get(anahtar);
     };
     const ACIK = [255, 253, 248];
     const KOYU = [58, 60, 70];
@@ -581,7 +997,9 @@
   /* ---------- Kod kutuları ----------
      Yazıdaki <pre> (ve birden çok satırlı <code>) terminal görünümlü, renkli ve satır numaralı kutuya dönüşür.
      Dil <code class="language-python"> sınıfından okunur, yazılmamışsa koddan tahmin edilir. */
-  if (icerik) {
+  const kodBloklari = icerik ? hepsi('pre, code', icerik).filter((oge) =>
+    oge.tagName === 'PRE' || (!oge.closest('pre') && bul('br', oge))) : [];
+  if (kodBloklari.length) {
     const TIRNAK = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/;
     const DIYEZ = /(?:^|[ \t])#.*/;
     const SAYI = /\b\d[\w.]*/;
@@ -698,9 +1116,9 @@
 
     const kodKutusu = (oge) => {
       // Düzenleyici satırları <br> ile, girintiyi bölünmez boşlukla yazabiliyor
-      const kopya = oge.cloneNode(true);
+      const kopya = oge.tagName === 'PRE' && !bul('br', oge) ? oge : oge.cloneNode(true);
       if (oge.tagName !== 'PRE') kopya.innerHTML = kopya.innerHTML.replace(/\s*\n\s*/g, ' ');
-      hepsi('br', kopya).forEach((br) => br.replaceWith('\n'));
+      if (kopya !== oge) hepsi('br', kopya).forEach((br) => br.replaceWith('\n'));
       const metin = kopya.textContent.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
       if (!metin) return;
 
@@ -740,8 +1158,7 @@
         }
       });
     };
-    hepsi('pre', icerik).forEach(kodKutusu);
-    hepsi('code', icerik).filter((k) => !k.closest('pre') && bul('br', k)).forEach(kodKutusu);
+    kodBloklari.forEach(kodKutusu);
   }
 
   /* ---------- Yorum kutusunun boyu ----------
@@ -751,6 +1168,13 @@
      piksel büyür; bir anda 40'tan fazla büyüme uyarının geldiğini gösterir. */
   const yorumlar = bul('.yorumlar_ic');
   if (yorumlar) {
+    bul('#comment-editor-src', yorumlar)?.setAttribute('aria-label', 'Yorum formunu aç');
+    // Blogger yanıtları bir div içine, Yanıtla bağlantısını onun yanına koyar.
+    // Listeyi doğrudan yorumları saran öğede tanımla, düğümleri taşıma.
+    hepsi('#comment-holder ol.thread-chrome > div:has(> li.comment)', yorumlar).forEach((liste) => {
+      liste.parentElement.setAttribute('role', 'presentation');
+      liste.setAttribute('role', 'list');
+    });
     let onceki = 0;
     let resimYerinde = true;
     addEventListener('message', ({ origin, data }) => {
@@ -797,9 +1221,16 @@
   /* ---------- Arama açıklaması ----------
      Blogger'da açıklaması yazılmamış yazıda meta description hiç gelmez; yazının başından üretilir. */
   if (icerik && !bul('meta[name="description"]')) {
-    const kopya = icerik.cloneNode(true);
-    hepsi('script, style, pre, iframe, .kod_kutusu', kopya).forEach((o) => o.remove());
-    const metin = kopya.textContent.replace(/\s+/g, ' ').trim();
+    // Kod ve gömülü içerik dallarını atla, ilk 160 karakter yeterli.
+    const gezgin = document.createTreeWalker(icerik, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (oge) => {
+      if (oge.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
+      return oge.matches('script, style, pre, iframe, .kod_kutusu') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+    });
+    let metin = '';
+    while (metin.trimEnd().length <= 160 && gezgin.nextNode()) {
+      metin = (metin + gezgin.currentNode.data).replace(/\s+/g, ' ').trimStart();
+    }
+    metin = metin.trimEnd();
     const ozet = metin.length > 160 ? `${metin.slice(0, 159).replace(/\s\S*$/, '')}…` : metin;
     if (ozet) document.head.append(kur('meta', { name: 'description', content: ozet }));
   }
@@ -829,5 +1260,82 @@
       maddeler.forEach((m, i) => m.addEventListener('click', (e) => { e.preventDefault(); sec(i); }));
       sec(Math.max(maddeler.findIndex((m) => m.classList.contains('uk-active')), 0));
     });
+  }
+
+  /* ---------- Kaldığın yerden devam et ----------
+     Görseller geç yüklenince piksel kayar; bunun yerine okunan harfin yazıdaki sırası saklanır.
+     Yalnız uzun yazılarda çalışır, sayfa kendiliğinden atlamaz. */
+  if (icerik && bul('.yazi_etiketleri') && icerik.textContent.trim().split(/\s+/).length >= 600) {
+    const kimlik = yazi.dataset.id;
+    const toplam = icerik.textContent.length;
+    const yerler = () => {
+      try { return JSON.parse(localStorage.getItem('okunan')) ?? {}; } catch { return {}; }
+    };
+    const yaz = (harf) => {
+      const { [kimlik]: _, ...oteki } = yerler();
+      // En son okunan 20 yazı yeter
+      const liste = Object.entries(oteki).sort((a, b) => b[1].zaman - a[1].zaman).slice(0, 19);
+      if (harf) liste.push([kimlik, { harf, zaman: Date.now() }]);
+      kaydet('okunan', JSON.stringify(Object.fromEntries(liste)));
+    };
+    const okunanHarf = () => {
+      if (icerik.getBoundingClientRect().bottom < innerHeight) return toplam;
+      const yer = okunanYer();
+      const dugum = yer instanceof Range ? yer.startContainer : yer;
+      if (!dugum || dugum === icerik || !icerik.contains(dugum)) return null;
+      const aralik = document.createRange();
+      aralik.setStart(icerik, 0);
+      if (yer instanceof Range) aralik.setEnd(yer.startContainer, yer.startOffset);
+      else aralik.setEndBefore(yer);
+      return aralik.toString().length;
+    };
+    const harfeGit = (harf) => {
+      const gezgin = document.createTreeWalker(icerik, NodeFilter.SHOW_TEXT);
+      let kalan = harf;
+      while (gezgin.nextNode()) {
+        const dugum = gezgin.currentNode;
+        if (kalan < dugum.length) {
+          const aralik = document.createRange();
+          aralik.setStart(dugum, kalan);
+          aralik.setEnd(dugum, kalan + 1);
+          // Boşluk karakterinin yeri ölçülemeyebilir
+          const kutu = aralik.getClientRects()[0] ?? dugum.parentElement.getBoundingClientRect();
+          scrollBy({ top: kutu.top - innerHeight * 0.3, behavior: 'instant' });
+          return;
+        }
+        kalan -= dugum.length;
+      }
+    };
+
+    let teklif = null;
+    let bekleyen;
+    const sakla = () => {
+      clearTimeout(bekleyen);
+      // Teklif dururken eski yerin üstüne yazılmaz
+      if (teklif || scrollY < 100) return;
+      const harf = okunanHarf();
+      if (harf === null) return;
+      if (harf > toplam * 0.95) yaz(0);
+      else if (harf > toplam * 0.08) yaz(harf);
+    };
+    const teklifKapat = () => { teklif?.remove(); teklif = null; };
+    addEventListener('scroll', () => {
+      if (teklif && scrollY > innerHeight * 2) teklifKapat();
+      clearTimeout(bekleyen);
+      bekleyen = setTimeout(sakla, 500);
+    }, { passive: true });
+    addEventListener('pagehide', sakla);
+
+    const eski = yerler()[kimlik]?.harf;
+    // Tarayıcı geri dönüşte ve yenilemede yeri kendisi bulur; ona zaman tanı
+    if (eski > 0 && eski < toplam && !location.hash) setTimeout(() => {
+      if (scrollY > 300) return;
+      const devam = kur('button', { type: 'button' }, 'Kaldığın yerden devam et', kur('small', {}, `%${Math.round(eski / toplam * 100)}`));
+      const kapat = kur('button', { type: 'button', 'aria-label': 'Kapat' }, simge('kapat'));
+      devam.addEventListener('click', () => { teklifKapat(); harfeGit(eski); });
+      kapat.addEventListener('click', () => { teklifKapat(); yaz(0); });
+      teklif = kur('div', { class: 'devam_et', role: 'region', 'aria-label': 'Okumaya devam et' }, devam, kapat);
+      document.body.append(teklif);
+    }, 900);
   }
 })();

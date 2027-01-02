@@ -10,11 +10,15 @@
   </b:comment>
   <head>
     <meta content='width=device-width, initial-scale=1' name='viewport'/>
+    <link href='https://blogger.googleusercontent.com' rel='preconnect'/>
     <title>
       <b:if cond='data:view.isError'>Sayfa bulunamadı | </b:if>
       <b:if cond='data:view.isSearch or data:view.isArchive'><b:eval expr='data:blog.pageName ? data:blog.pageName + &quot; | &quot; : &quot;&quot;'/></b:if>
       <data:view.title/>
     </title>
+    <b:if cond='data:view.isHomepage'>
+      <link as='image' fetchpriority='high' imagesizes='@@AVATAR_BOY@@' imagesrcset='@@AVATAR_SET@@' media='(max-width: 1023px)' rel='preload'/>
+    </b:if>
     <b:include name='site-bilgisi'/>
     <b:comment>Tarayıcı çubuğunun rengi; karanlık modda bas.js değiştirir. all-head-content boş bir tane daha basar, tarayıcı geçerli olanı kullanır.</b:comment>
     <meta content='#faf7f3' name='theme-color'/>
@@ -73,6 +77,9 @@
           <meta expr:content='data:view.title.escaped' property='og:title'/>
           <b:with value='data:widgets.Blog.first.posts filter (p =&gt; p.featuredImage)' var='gorselliler'>
             <b:if cond='data:gorselliler.notEmpty'>
+              <b:if cond='data:view.isSingleItem and data:gorselliler.first.featuredImage.isResizable'>
+                <meta name='kapak-on-yukleme' content='' data-kapak-boy='(max-width: 640px) 67vw, 100vw' expr:data-kapak-set='sourceSet(data:gorselliler.first.featuredImage, [480, 800, 1200], &quot;16:9&quot;)'/>
+              </b:if>
               <meta expr:content='resizeImage(data:gorselliler.first.featuredImage, 1200, &quot;1200:630&quot;)' property='og:image'/>
             <b:else/>
               <b:comment>Görselsiz sayfada ana sitenin paylaşım görseli (depoda public/img/paylasim.jpg)</b:comment>
@@ -298,7 +305,7 @@
           <article class='kart group flex h-full flex-col' expr:data-id='data:post.id'>
             <a aria-hidden='true' class='kart_gorsel relative block aspect-3/2 overflow-hidden rounded-[16px] bg-neutral-200 dark:bg-white/5' expr:href='data:post.url' tabindex='-1'>
               <b:if cond='data:post.featuredImage'>
-                <img alt='' class='size-full object-cover transition-transform duration-500 group-hover:scale-105' data-kapak='' decoding='async' expr:loading='data:i == 0 ? &quot;eager&quot; : &quot;lazy&quot;' expr:src='resizeImage(data:post.featuredImage, 720, &quot;3:2&quot;)' height='480' width='720'/>
+                <img alt='' class='size-full object-cover transition-transform duration-500 group-hover:scale-105' data-kapak='' decoding='async' expr:loading='data:view.isHomepage or data:i != 0 ? &quot;lazy&quot; : &quot;eager&quot;' expr:srcset='sourceSet(data:post.featuredImage, [360, 480, 600, 720], &quot;3:2&quot;)' sizes='(min-width: 1480px) 430px, (min-width: 1024px) calc(33.33vw - 63px), (min-width: 768px) calc(50vw - 70px), (min-width: 640px) calc(100vw - 90px), calc(100vw - 74px)' expr:src='resizeImage(data:post.featuredImage, 720, &quot;3:2&quot;)' height='480' width='720'/>
               <b:else/>
                 <svg aria-hidden='true' class='simge kapaksiz'><use href='#i-image'/></svg>
               </b:if>
@@ -380,8 +387,9 @@
                 <b:if cond='data:view.isPost'>
                   <span class='yazi_tarihi'><svg aria-hidden='true' class='simge'><use href='#i-clock'/></svg><time expr:datetime='data:post.date.iso8601'><data:post.date/></time></span>
                 </b:if>
-                <div class='yazi_paylas paylas_dugmeleri' expr:data-adres='data:post.url' expr:data-baslik='data:post.title' expr:data-gorsel='data:post.featuredImage'><span><svg aria-hidden='true' class='simge'><use href='#i-social'/></svg>Paylaş</span></div>
-                <button class='kenar_dugmesi hap' type='button'><svg aria-hidden='true' class='simge'><use href='#i-kenar'/></svg><span class='gizle'>Kenar çubuğunu gizle</span><span class='goster'>Kenar çubuğunu göster</span></button>
+                <b:comment>İki düğmenin panelini tema.js kurar</b:comment>
+                <button aria-expanded='false' class='yazi_paylas hap' data-panel='paylas' expr:data-adres='data:post.url' expr:data-baslik='data:post.title' expr:data-gorsel='data:post.featuredImage' type='button'><svg aria-hidden='true' class='simge'><use href='#i-social'/></svg>Paylaş</button>
+                <button aria-expanded='false' class='hap' data-panel='okuma' type='button'><b aria-hidden='true'>Aa</b>Okuma<span class='max-sm:sr-only'> ayarları</span></button>
                 <b:comment>Herkesin kaynağında vardır ama gizlidir; Blogger'ın authorization.css dosyası yalnızca blog sahibine gösterir. Sınıflar span'da durmalı.</b:comment>
                 <span expr:class='&quot;item-control blog-admin &quot; + data:post.postAuthorClass'><a class='hap' expr:href='&quot;https://www.blogger.com/blog/&quot; + (data:view.isPage ? &quot;page&quot; : &quot;post&quot;) + &quot;/edit/&quot; + data:blog.blogId + &quot;/&quot; + data:post.id' rel='nofollow noopener' target='_blank'><svg aria-hidden='true' class='simge'><use href='#i-pencil'/></svg>Düzenle</a></span>
               </div>
@@ -628,7 +636,12 @@
       <b:if cond='data:view.isSingleItem'>
         <dialog aria-label='Görsel' id='gorsel_penceresi'>
           <button aria-label='Kapat' class='kapat' data-kapat='' type='button'><svg aria-hidden='true' class='simge'><use href='#i-kapat'/></svg></button>
-          <img alt=''/>
+          <figure>
+            <img alt=''/>
+            <figcaption><span class='gorsel_yazisi'/><span aria-live='polite' class='gorsel_sirasi'/></figcaption>
+          </figure>
+          <button aria-label='Önceki görsel' class='kapat gorsel_geri' data-yon='-1' type='button'><svg aria-hidden='true' class='simge'><use href='#i-sol'/></svg></button>
+          <button aria-label='Sonraki görsel' class='kapat gorsel_ileri' data-yon='1' type='button'><svg aria-hidden='true' class='simge'><use href='#i-sag'/></svg></button>
         </dialog>
       </b:if>
 
@@ -645,6 +658,7 @@
       </div>
       <b:if cond='data:view.isSingleItem'>
         <button aria-label='Kenar çubuğunu gizle ya da göster' class='kenar_dugmesi yuzen_dugme' title='Kenar çubuğunu gizle ya da göster' type='button'><svg aria-hidden='true' viewBox='0 0 24 24'><rect height='17' rx='3.5' width='21' x='1.5' y='3.5'/><path class='panel' d='M15 3.5h4a3.5 3.5 0 0 1 3.5 3.5v10a3.5 3.5 0 0 1-3.5 3.5h-4z'/><path class='ok' d='M6.5 8.5 10 12l-3.5 3.5'/></svg></button>
+        <button aria-expanded='false' aria-label='Okuma ayarları' class='yuzen_dugme yuzen_okuma' data-panel='okuma' title='Okuma ayarları' type='button'>Aa</button>
       </b:if>
 
       <script>//<![CDATA[
